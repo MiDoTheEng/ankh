@@ -1,0 +1,39 @@
+import os, shutil, subprocess, sys
+from xml.sax.saxutils import escape
+sys.path.insert(0, os.path.dirname(__file__))
+from glyphs import G
+from mapping import M, CATEGORIES
+import render
+
+P = sys.argv[1]
+RES = f"{P}/app/src/main/res"
+import shutil
+shutil.rmtree(f"{RES}/drawable-nodpi", ignore_errors=True)
+for d in ("drawable-nodpi", "xml", "mipmap-xxxhdpi", "values"):
+    os.makedirs(f"{RES}/{d}", exist_ok=True)
+os.makedirs(f"{P}/app/src/main/assets", exist_ok=True)
+
+out = f"{RES}/drawable-nodpi"
+for n in G:
+    render.render(render.icon_svg(n), f"{out}/{n}.png")
+render.render(render.icon_svg("tut"), f"{RES}/mipmap-xxxhdpi/ic_launcher.png")
+
+lines = ['<?xml version="1.0" encoding="utf-8"?>', "<resources>"]
+for name, comps in M.items():
+    lines.append(f"    <!-- {name} -->")
+    for c in comps:
+        lines.append(f'    <item component="ComponentInfo{{{escape(c)}}}" drawable="{name}" />')
+lines.append("</resources>")
+af = "\n".join(lines) + "\n"
+open(f"{RES}/xml/appfilter.xml", "w").write(af)
+open(f"{P}/app/src/main/assets/appfilter.xml", "w").write(af)
+
+d = ['<?xml version="1.0" encoding="utf-8"?>', "<resources>", "    <version>1</version>"]
+for title, names in CATEGORIES:
+    d.append(f'    <category title="{title}" />')
+    d += [f'    <item drawable="{n}" />' for n in names]
+d.append("</resources>")
+dx = "\n".join(d) + "\n"
+open(f"{RES}/xml/drawable.xml", "w").write(dx)
+open(f"{P}/app/src/main/assets/drawable.xml", "w").write(dx)
+print("icons:", len(G), "components:", sum(len(v) for v in M.values()))

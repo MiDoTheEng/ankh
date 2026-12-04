@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.midotheeng.ankh'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.midotheeng.ankh"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('ankh.keystore')
+            storePassword 'ankh12345'
+            keyAlias 'ankh'
+            keyPassword 'ankh12345'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            // Icons are looked up by name at runtime by the launcher, so resources must not be shrunk.
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig signingConfigs.release   // same key every build, so updates install over the old app
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint { checkReleaseBuilds false; abortOnError false }
+
+    dependenciesInfo { includeInApk false; includeInBundle false }
+}
