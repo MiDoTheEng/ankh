@@ -165,3 +165,8 @@ for _k in M:
 # The Ankh app shows its own Tutankhamun icon
 for _k in M:
     M[_k] = [c for c in M[_k] if not c.startswith("com.midotheeng.ankh/")]
+
+# Other civilisations' emblems, shown in the icon gallery
+import civs as _civs
+CATEGORIES.append(("Roman Empire", ["sign_roman_" + k for k in _civs.ROMAN]))
+CATEGORIES.append(("Islamic Golden Age", ["sign_islamic_" + k for k in _civs.ISLAMIC]))

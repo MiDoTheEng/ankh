@@ -18,8 +18,25 @@ import android.os.Build;
 final class IconStyler {
 
     private static final int INK = 0xFF1A120B;
-    private static final int LAPIS = 0xFF2F63B8, TURQ = 0xFF35C2B0, MALA = 0xFF3C9A6A,
-            CARN = 0xFFC24A2E, GOLD = 0xFFE9B44C, LINEN = 0xFFF4EBD6;
+    // enamel palette of the chosen civilisation (see setStyle)
+    private static int LAPIS = 0xFF2F63B8, TURQ = 0xFF35C2B0, MALA = 0xFF3C9A6A,
+            CARN = 0xFFC24A2E, GOLD = 0xFFE9B44C, LINEN = 0xFFF4EBD6, PURPLE = 0xFFC24A2E;
+
+    static void setStyle(String style) {
+        switch (style) {
+            case "roman":     // Tyrian purple, terracotta, olive, gold, marble
+                LAPIS = 0xFF3E5C9A; TURQ = 0xFF6F7F3A; MALA = 0xFF6F7F3A;
+                CARN = 0xFFB8502E; GOLD = 0xFFE3B043; LINEN = 0xFFF1EBDD; PURPLE = 0xFF6A2C70;
+                break;
+            case "islamic":   // cobalt, turquoise, emerald, crimson, gold
+                LAPIS = 0xFF1F4FA8; TURQ = 0xFF2BB3B0; MALA = 0xFF1E8C5A;
+                CARN = 0xFFB3263A; GOLD = 0xFFE2B24C; LINEN = 0xFFF6F1E4; PURPLE = 0xFF1F4FA8;
+                break;
+            default:          // Egypt: lapis, faience, malachite, carnelian, gold, linen
+                LAPIS = 0xFF2F63B8; TURQ = 0xFF35C2B0; MALA = 0xFF3C9A6A;
+                CARN = 0xFFC24A2E; GOLD = 0xFFE9B44C; LINEN = 0xFFF4EBD6; PURPLE = 0xFFC24A2E;
+        }
+    }
 
     private IconStyler() { }
 
@@ -136,7 +153,8 @@ final class IconStyler {
         if (hue < 68) return GOLD;
         if (hue < 160) return MALA;
         if (hue < 196) return TURQ;
-        if (hue < 290) return LAPIS;
+        if (hue < 270) return LAPIS;
+        if (hue < 330) return PURPLE;
         return CARN;
     }
 

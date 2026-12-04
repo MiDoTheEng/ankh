@@ -82,12 +82,26 @@ public class LockActivity extends Activity {
         date.setShadowLayer(8, 0, 2, 0xDD000000);
         col.addView(date, new LinearLayout.LayoutParams(-2, -2));
 
-        ImageView cartouche = new ImageView(this);
-        cartouche.setImageResource(R.drawable.cartouche_name);
-        cartouche.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        LinearLayout.LayoutParams ctl = new LinearLayout.LayoutParams((int) (220 * dp), (int) (114 * dp));
-        ctl.topMargin = (int) (10 * dp);
-        col.addView(cartouche, ctl);
+        String style = getSharedPreferences("launcher", MODE_PRIVATE).getString("style", "egypt");
+        if (style.equals("egypt")) {
+            ImageView cartouche = new ImageView(this);
+            cartouche.setImageResource(R.drawable.cartouche_name);
+            cartouche.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            LinearLayout.LayoutParams ctl = new LinearLayout.LayoutParams((int) (220 * dp), (int) (114 * dp));
+            ctl.topMargin = (int) (10 * dp);
+            col.addView(cartouche, ctl);
+        } else {
+            TextView plate = new TextView(this);
+            plate.setText(style.equals("roman") ? "·AHMED·TAHA·" : "۞ أحمد طه ۞");
+            plate.setTextSize(style.equals("roman") ? 32 : 38);
+            if (style.equals("roman")) plate.setLetterSpacing(0.18f);
+            plate.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
+            plate.setTextColor(GOLD);
+            plate.setShadowLayer(10, 0, 3, 0xDD000000);
+            LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-2, -2);
+            pl.topMargin = (int) (14 * dp);
+            col.addView(plate, pl);
+        }
 
         col.addView(notificationRow(), new LinearLayout.LayoutParams(-2, -2));
 

@@ -126,6 +126,9 @@ public class LauncherActivity extends Activity {
     private FrameLayout root;
     private LinearLayout homeLayer;
     private GridLayout homeGrid;               // grid of the page you're looking at
+    private ImageView cartouche;
+    private TextView namePlate;
+    private final Map<String, String> concepts = new HashMap<>();
     private PagerFrame pager;                  // follows your finger between pages
     private LinearLayout strip;                // all pages side by side
     private final List<GridLayout> grids = new ArrayList<>();
@@ -233,12 +236,20 @@ public class LauncherActivity extends Activity {
         date.setShadowLayer(8, 0, 2, 0xCC000000);
         homeLayer.addView(date, new LinearLayout.LayoutParams(-2, -2));
 
-        ImageView cartouche = new ImageView(this);
+        cartouche = new ImageView(this);
         cartouche.setImageResource(R.drawable.cartouche_name);
         cartouche.setScaleType(ImageView.ScaleType.CENTER_CROP);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams((int) (200 * dp), (int) (104 * dp));
         clp.topMargin = (int) (6 * dp);
         homeLayer.addView(cartouche, clp);
+        namePlate = new TextView(this);
+        namePlate.setTextColor(GOLD);
+        namePlate.setGravity(Gravity.CENTER);
+        namePlate.setShadowLayer(10, 0, 3, 0xDD000000);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
+        nlp.topMargin = (int) (10 * dp);
+        homeLayer.addView(namePlate, nlp);
+        applyNamePlate();
 
 
         pager = new PagerFrame(this);
@@ -559,6 +570,49 @@ public class LauncherActivity extends Activity {
         super.onPause();
     }
 
+    // ================================================================== styles
+
+    private String style() { return prefs.getString("style", "egypt"); }
+
+    /** Your name the way each civilisation would write it. */
+    private void applyNamePlate() {
+        String st = style();
+        boolean egypt = st.equals("egypt");
+        cartouche.setVisibility(egypt ? View.VISIBLE : View.GONE);
+        namePlate.setVisibility(egypt ? View.GONE : View.VISIBLE);
+        if (st.equals("roman")) {               // inscription capitals with interpuncts
+            namePlate.setText("·AHMED·TAHA·");
+            namePlate.setTextSize(30);
+            namePlate.setLetterSpacing(0.18f);
+            namePlate.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
+        } else if (st.equals("islamic")) {
+            namePlate.setText("۞ أحمد طه ۞");
+            namePlate.setTextSize(36);
+            namePlate.setLetterSpacing(0f);
+            namePlate.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
+        }
+    }
+
+    private void chooseStyle(View anchor) {
+        PopupMenu m = new PopupMenu(this, anchor, Gravity.CENTER);
+        m.getMenu().add("Ancient Egypt");
+        m.getMenu().add("Roman Empire");
+        m.getMenu().add("Islamic Golden Age");
+        m.setOnMenuItemClickListener(it -> {
+            String t = String.valueOf(it.getTitle());
+            String st = t.startsWith("Roman") ? "roman" : t.startsWith("Islamic") ? "islamic" : "egypt";
+            if (!st.equals(style())) {
+                prefs.edit().putString("style", st).apply();
+                applyNamePlate();
+                signCache.clear();
+                toast("Repainting your icons…");
+                loadApps();
+            }
+            return true;
+        });
+        m.show();
+    }
+
     // ================================================================== data
 
     private void loadThemedIcons() {
@@ -584,6 +638,14 @@ public class LauncherActivity extends Activity {
     }
 
     private void loadApps() {
+        if (concepts.isEmpty()) {
+            for (String kv : getResources().getStringArray(R.array.concepts)) {
+                int eq = kv.indexOf('=');
+                if (eq > 0) concepts.put(kv.substring(0, eq), kv.substring(eq + 1));
+            }
+        }
+        final String st = style();
+        IconStyler.setStyle(st);
         exec.execute(() -> {
             PackageManager pm = getPackageManager();
             Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
@@ -596,7 +658,7 @@ public class LauncherActivity extends Activity {
                 a.cn = new ComponentName(r.activityInfo.packageName, r.activityInfo.name);
                 a.label = String.valueOf(r.loadLabel(pm));
                 Integer id = themed.get(a.key());
-                a.icon = iconFor(a, id, r, pm, stamp);
+                a.icon = iconFor(a, id, r, pm, stamp, st);
                 a.group = groupOf(id, r.activityInfo.applicationInfo);
                 list.add(a);
             }
@@ -624,12 +686,23 @@ public class LauncherActivity extends Activity {
      * in Egyptian enamel (IconStyler). Official apps and Ankh keep their real icons; your own
      * apps keep their hand-drawn ones. Built once and cached on disk.
      */
-    private Drawable iconFor(App a, Integer themedId, ResolveInfo r, PackageManager pm, long ankhStamp) {
+    private Drawable iconFor(App a, Integer themedId, ResolveInfo r, PackageManager pm, long ankhStamp, String st) {
         Drawable original = r.loadIcon(pm);
         String pkg = a.cn.getPackageName();
         if (getPackageName().equals(pkg) || OFFICIAL.containsKey(pkg)) return original;
         String name = themedId != null ? getResources().getResourceEntryName(themedId) : null;
-        int signId = name != null ? getResources().getIdentifier("sign_" + name, "drawable", getPackageName()) : 0;
+        int signId = 0;
+        if (name != null) {
+            String concept = concepts.get(name);
+            String signName = st.equals("egypt") ? "sign_" + name
+                    : concept != null ? "sign_" + st + "_" + concept : null;
+            if (signName != null) signId = getResources().getIdentifier(signName, "drawable", getPackageName());
+            // your own apps keep their own drawings in every style
+            boolean hasEgyptSign = getResources().getIdentifier("sign_" + name, "drawable", getPackageName()) != 0;
+            if (!hasEgyptSign) signId = 0;
+            else if (signId == 0) name = null;   // no emblem for this kind yet: logo only
+        }
+        if (name == null) themedId = null;
         if (themedId != null && signId == 0) {
             try { return getResources().getDrawable(themedId, null); } catch (Exception e) { return original; }
         }
@@ -638,7 +711,7 @@ public class LauncherActivity extends Activity {
             java.io.File dir = new java.io.File(getFilesDir(), "icons");
             //noinspection ResultOfMethodCallIgnored
             dir.mkdirs();
-            String file = (a.key() + "_" + (name == null ? "x" : name) + "_" + appStamp + "_" + ankhStamp)
+            String file = (a.key() + "_" + st + "_" + (name == null ? "x" : name) + "_" + appStamp + "_" + ankhStamp)
                     .replaceAll("[^A-Za-z0-9_.]", "_") + ".png";
             java.io.File f = new java.io.File(dir, file);
             Bitmap bmp = f.exists() ? android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath()) : null;
@@ -1722,6 +1795,7 @@ public class LauncherActivity extends Activity {
         PopupMenu m = new PopupMenu(this, v, Gravity.CENTER);
         boolean labels = prefs.getBoolean("labels", true);
         m.getMenu().add("All apps");
+        m.getMenu().add("Icon style…");
         m.getMenu().add("Wallpaper");
         m.getMenu().add(labels ? "Hide app names" : "Show app names");
         boolean auto = prefs.getBoolean("auto", true);
@@ -1736,6 +1810,7 @@ public class LauncherActivity extends Activity {
             String t = String.valueOf(it.getTitle());
             switch (t) {
                 case "All apps": openDrawer(); break;
+                case "Icon style…": chooseStyle(v); break;
                 case "Wallpaper":
                     openIntent(Intent.createChooser(new Intent(Intent.ACTION_SET_WALLPAPER), "Wallpaper"));
                     break;

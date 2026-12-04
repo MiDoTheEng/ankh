@@ -53,3 +53,11 @@ fuse.build(RES)
 # The app's own icon: real Tutankhamun mask on lapis (adaptive icon)
 import app_icon
 app_icon.build(RES)
+# Roman / Islamic emblem sets, and the icon -> concept table the launcher uses to swap styles
+import civs
+civs.build_civs(RES)
+with open(f"{RES}/values/concepts.xml", "w") as f:
+    f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string-array name="concepts">\n')
+    for k, v in civs.CONCEPT.items():
+        f.write(f'        <item>{k}={v}</item>\n')
+    f.write('    </string-array>\n</resources>\n')
