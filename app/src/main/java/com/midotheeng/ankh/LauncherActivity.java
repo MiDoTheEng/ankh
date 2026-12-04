@@ -597,7 +597,7 @@ public class LauncherActivity extends Activity {
                 a.label = String.valueOf(r.loadLabel(pm));
                 Integer id = themed.get(a.key());
                 a.icon = iconFor(a, id, r, pm, stamp);
-                a.group = getPackageName().equals(a.cn.getPackageName()) ? null : groupOf(id, r.activityInfo.applicationInfo);
+                a.group = groupOf(id, r.activityInfo.applicationInfo);
                 list.add(a);
             }
             Collator col = Collator.getInstance();
@@ -1004,7 +1004,14 @@ public class LauncherActivity extends Activity {
         OFFICIAL.put("ae.damanhealth.daman", "Health");
     }
 
+    /** Apps Eng Ahmed built himself. */
+    private static final java.util.Set<String> MY_APPS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "app.tint.filters", "com.platen.app", "com.sheet.viewer", "com.calcs.app",
+            "app.whitepage.print", "com.shelf.reader", "com.printdrop.app"));
+
     private String groupOf(Integer drawableId, android.content.pm.ApplicationInfo ai) {
+        if (ai != null && (ai.packageName.startsWith("com.midotheeng.") || MY_APPS.contains(ai.packageName)))
+            return "My apps";
         if (ai != null && OFFICIAL.containsKey(ai.packageName)) return OFFICIAL.get(ai.packageName);
         if (drawableId != null) return GROUPS.get(getResources().getResourceEntryName(drawableId));
         if (ai == null) return null;
