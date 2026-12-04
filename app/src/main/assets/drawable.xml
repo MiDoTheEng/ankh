@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <version>1</version>
-    <category title="Pharaohs" />
+    <category title="Pharaohs &amp; gods" />
     <item drawable="tut" />
     <item drawable="nefertiti" />
     <item drawable="sphinx" />
+    <item drawable="king" />
+    <item drawable="ra" />
+    <item drawable="anubis_god" />
+    <item drawable="maat" />
+    <item drawable="heh" />
     <item drawable="ankh" />
     <item drawable="eye" />
     <category title="System" />

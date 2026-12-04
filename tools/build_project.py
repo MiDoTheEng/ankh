@@ -16,8 +16,13 @@ os.makedirs(f"{P}/app/src/main/assets", exist_ok=True)
 
 out = f"{RES}/drawable-nodpi"
 for n in G:
+    if n in __import__("signs_render").S: continue
     render.render(render.icon_svg(n), f"{out}/{n}.png")
 render.render(render.icon_svg("tut"), f"{RES}/mipmap-xxxhdpi/ic_launcher.png")
+# Real hieroglyphs (Noto Sans Egyptian Hieroglyphs) replace the hand-drawn versions where defined
+import signs_render
+for n in signs_render.S:
+    signs_render.render_icon(n, f"{out}/{n}.png")
 
 lines = ['<?xml version="1.0" encoding="utf-8"?>', "<resources>"]
 for name, comps in M.items():

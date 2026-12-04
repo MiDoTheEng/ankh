@@ -135,7 +135,7 @@ M = {
 }
 
 CATEGORIES = [
- ("Pharaohs", ["tut", "nefertiti", "sphinx", "ankh", "eye"]),
+ ("Pharaohs & gods", ["tut", "nefertiti", "sphinx", "king", "ra", "anubis_god", "maat", "heh", "ankh", "eye"]),
  ("System", ["phone", "messages", "gallery", "settings", "clock", "calculator", "calendar", "files", "weather", "notes", "recorder", "nothing", "earbuds", "watch"]),
  ("Google", ["search", "browser", "mail", "maps", "video", "music_yt", "store", "drive", "lens", "translate", "wallet", "meet", "fitness"]),
  ("Social & media", ["whatsapp", "telegram", "instagram", "facebook", "x", "snapchat", "chat", "linkedin", "netflix", "spotify", "music", "strava", "star", "ibis"]),
