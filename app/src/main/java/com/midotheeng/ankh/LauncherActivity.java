@@ -97,6 +97,12 @@ public class LauncherActivity extends Activity {
         DragInfo(String entry, String source) { this.entry = entry; this.source = source; }
     }
 
+    /** Text fields accept dragged text by default, which swallowed icon drops. This one never does. */
+    static final class NoDropEditText extends EditText {
+        NoDropEditText(Context c) { super(c); }
+        @Override public boolean onDragEvent(DragEvent event) { return false; }
+    }
+
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService exec = Executors.newSingleThreadExecutor();
     private final Map<String, Integer> themed = new HashMap<>();
@@ -288,7 +294,7 @@ public class LauncherActivity extends Activity {
         drawer.setBackgroundColor(0xEE0A1128);
         drawer.setVisibility(View.GONE);
 
-        search = new EditText(this);
+        search = new NoDropEditText(this);
         search.setHint("Search apps");
         search.setHintTextColor(0x99F6ECD4);
         search.setTextColor(CREAM);
@@ -321,7 +327,7 @@ public class LauncherActivity extends Activity {
         grid.setOnItemClickListener((p, v, pos, id) -> launch(shown.get(pos), v));
         grid.setOnItemLongClickListener((p, v, pos, id) -> {
             startDrag(v, new DragInfo(shown.get(pos).key(), "drawer"));
-            main.postDelayed(this::closeDrawer, 120);
+            hideDrawerNow();   // home screen is right there to drop on
             return true;
         });
         drawer.addView(grid, new LinearLayout.LayoutParams(-1, 0, 1f));
@@ -615,7 +621,7 @@ public class LauncherActivity extends Activity {
         dropBar.setVisibility(View.VISIBLE);
         v.startDragAndDrop(ClipData.newPlainText("ankh", info.entry), new View.DragShadowBuilder(v), info, 0);
         v.setAlpha(0.35f);
-        if (info.source.startsWith(FOLDER)) closeFolder();
+        if (info.source.startsWith(FOLDER)) hideFolderNow();
     }
 
     private void onDragEnded() {
@@ -849,7 +855,7 @@ public class LauncherActivity extends Activity {
         panel.setBackground(glass(28, 0xF00B1A45));
         panel.setClickable(true);   // taps inside don't close it
 
-        EditText title = new EditText(this);
+        EditText title = new NoDropEditText(this);
         title.setText(folderName(id));
         title.setTextColor(GOLD);
         title.setTextSize(20);
@@ -949,6 +955,28 @@ public class LauncherActivity extends Activity {
         drawer.setTranslationY(root.getHeight() * 0.25f);
         drawer.animate().alpha(1f).translationY(0).setDuration(200).start();
         grid.setSelection(0);
+    }
+
+    private void hideDrawerNow() {
+        hideKeyboard(search);
+        search.clearFocus();
+        drawer.animate().cancel();
+        drawer.setVisibility(View.GONE);
+        drawer.setAlpha(1f);
+        drawer.setTranslationY(0);
+        if (search.getText().length() > 0) search.setText("");
+    }
+
+    private void hideFolderNow() {
+        View title = folderOverlay.findViewWithTag("title");
+        if (title instanceof EditText && openFolderId != null) {
+            saveFolderName(openFolderId, (EditText) title);
+            hideKeyboard(title);
+        }
+        openFolderId = null;
+        folderOverlay.animate().cancel();
+        folderOverlay.setVisibility(View.GONE);
+        folderOverlay.removeAllViews();
     }
 
     private void closeDrawer() {
