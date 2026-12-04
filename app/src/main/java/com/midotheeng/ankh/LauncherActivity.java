@@ -116,7 +116,10 @@ public class LauncherActivity extends Activity {
     private float dp;
     private FrameLayout root;
     private LinearLayout homeLayer;
-    private GridLayout homeGrid;
+    private GridLayout homeGrid;               // grid of the page you're looking at
+    private PagerFrame pager;                  // follows your finger between pages
+    private LinearLayout strip;                // all pages side by side
+    private final List<GridLayout> grids = new ArrayList<>();
     private LinearLayout dock;
     private LinearLayout drawer;
     private LinearLayout dropBar;
@@ -226,24 +229,22 @@ public class LauncherActivity extends Activity {
         homeLayer.addView(cartouche, clp);
 
 
+        pager = new PagerFrame(this);
+        strip = new LinearLayout(this);
+        strip.setOrientation(LinearLayout.HORIZONTAL);
+        pager.addView(strip, new FrameLayout.LayoutParams(-2, -1));
         homeGrid = new GridLayout(this);
-        homeGrid.setColumnCount(4);
-        homeGrid.setOnDragListener((v, ev) -> {
-            if (ev.getAction() == DragEvent.ACTION_DRAG_STARTED) return true;
-            if (ev.getAction() == DragEvent.ACTION_DROP) insertHome(Integer.MAX_VALUE, info(ev));
-            if (ev.getAction() == DragEvent.ACTION_DRAG_ENDED) onDragEnded();
-            return true;
-        });
         LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(-1, 0, 1f);
         glp.topMargin = (int) (12 * dp);
-        homeLayer.addView(homeGrid, glp);
-        // how many icons fit on a page is measured from the space the grid actually gets
-        homeGrid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, orr, ob) -> {
-            int h = b - t;
-            if (h <= 0) return;
+        homeLayer.addView(pager, glp);
+        // how many icons fit on a page is measured from the space the pages actually get
+        pager.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, orr, ob) -> {
+            int h = b - t, w = r - l;
+            if (h <= 0 || w <= 0) return;
             int rows = Math.max(1, (int) (h / cellHeightPx()));
             int cap = Math.max(4, rows * 4);
-            if (cap != capacity) {
+            boolean widthChanged = w != orr - ol;
+            if (cap != capacity || widthChanged) {
                 capacity = cap;
                 main.post(() -> { reflow(); refreshHome(); });
             }
@@ -307,10 +308,7 @@ public class LauncherActivity extends Activity {
             public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
                 if (e1 == null || folderOverlay.getVisibility() == View.VISIBLE) return false;
                 boolean open = drawer.getVisibility() == View.VISIBLE;
-                if (!open && e1 != null && Math.abs(vx) > Math.abs(vy) * 1.5f && Math.abs(vx) > 900) {
-                    goToPage(page + (vx < 0 ? 1 : -1), true);
-                    return true;
-                }
+
                 if (Math.abs(vy) < Math.abs(vx) * 1.5f || Math.abs(vy) < 900) return false;
                 if (!open && vy < 0) { openDrawer(); return true; }
                 if (!open && vy > 0) { expandNotifications(); return true; }
@@ -568,17 +566,15 @@ public class LauncherActivity extends Activity {
             PackageManager pm = getPackageManager();
             Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
             List<ResolveInfo> ris = pm.queryIntentActivities(i, 0);
+            long stamp = 0;
+            try { stamp = pm.getPackageInfo(getPackageName(), 0).lastUpdateTime; } catch (Exception ignored) { }
             List<App> list = new ArrayList<>();
             for (ResolveInfo r : ris) {
                 App a = new App();
                 a.cn = new ComponentName(r.activityInfo.packageName, r.activityInfo.name);
                 a.label = String.valueOf(r.loadLabel(pm));
                 Integer id = themed.get(a.key());
-                Drawable d = null;
-                if (id != null) {
-                    try { d = getResources().getDrawable(id, null); } catch (Exception ignored) { }
-                }
-                a.icon = d != null ? d : r.loadIcon(pm);
+                a.icon = iconFor(a, id, r, pm, stamp);
                 a.group = getPackageName().equals(a.cn.getPackageName()) ? null : groupOf(id, r.activityInfo.applicationInfo);
                 list.add(a);
             }
@@ -597,6 +593,54 @@ public class LauncherActivity extends Activity {
                 filter(search.getText().toString());
             });
         });
+    }
+
+    private final Map<Integer, Bitmap> signCache = new HashMap<>();
+
+    /**
+     * Every app gets its own icon: the hieroglyph for its kind fused with the app's own logo
+     * in Egyptian enamel (IconStyler). Official apps and Ankh keep their real icons; your own
+     * apps keep their hand-drawn ones. Built once and cached on disk.
+     */
+    private Drawable iconFor(App a, Integer themedId, ResolveInfo r, PackageManager pm, long ankhStamp) {
+        Drawable original = r.loadIcon(pm);
+        String pkg = a.cn.getPackageName();
+        if (getPackageName().equals(pkg) || OFFICIAL.containsKey(pkg)) return original;
+        String name = themedId != null ? getResources().getResourceEntryName(themedId) : null;
+        int signId = name != null ? getResources().getIdentifier("sign_" + name, "drawable", getPackageName()) : 0;
+        if (themedId != null && signId == 0) {
+            try { return getResources().getDrawable(themedId, null); } catch (Exception e) { return original; }
+        }
+        try {
+            long appStamp = pm.getPackageInfo(pkg, 0).lastUpdateTime;
+            java.io.File dir = new java.io.File(getFilesDir(), "icons");
+            //noinspection ResultOfMethodCallIgnored
+            dir.mkdirs();
+            String file = (a.key() + "_" + (name == null ? "x" : name) + "_" + appStamp + "_" + ankhStamp)
+                    .replaceAll("[^A-Za-z0-9_.]", "_") + ".png";
+            java.io.File f = new java.io.File(dir, file);
+            Bitmap bmp = f.exists() ? android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath()) : null;
+            if (bmp == null) {
+                Bitmap sign = null;
+                if (signId != 0) {
+                    sign = signCache.get(signId);
+                    if (sign == null) {
+                        sign = android.graphics.BitmapFactory.decodeResource(getResources(), signId);
+                        signCache.put(signId, sign);
+                    }
+                }
+                bmp = IconStyler.build(sign, original, 192);
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(f)) {
+                    bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
+                }
+            }
+            return new BitmapDrawable(getResources(), bmp);
+        } catch (Throwable t) {
+            if (themedId != null) {
+                try { return getResources().getDrawable(themedId, null); } catch (Exception ignored) { }
+            }
+            return original;
+        }
     }
 
     private void filter(String q) {
@@ -669,14 +713,106 @@ public class LauncherActivity extends Activity {
 
     private void goToPage(int p, boolean animate) {
         p = Math.max(0, Math.min(p, pageCount() - 1));
-        if (p == page) return;
-        int dir = p > page ? 1 : -1;
+        if (p >= grids.size()) refreshHome();       // a page was just added
+        snapTo(p, animate);
+    }
+
+    private int pageWidth() {
+        return pager.getWidth() > 0 ? pager.getWidth()
+                : getResources().getDisplayMetrics().widthPixels - (int) (16 * dp);
+    }
+
+    private void snapTo(int p, boolean animate) {
+        p = Math.max(0, Math.min(p, grids.size() - 1));
+        boolean changed = p != page;
         page = p;
-        refreshHome();
-        if (animate) {
-            homeGrid.setTranslationX(dir * homeGrid.getWidth() * 0.35f);
-            homeGrid.setAlpha(0.3f);
-            homeGrid.animate().translationX(0).alpha(1f).setDuration(180).start();
+        if (p < grids.size()) homeGrid = grids.get(p);
+        float x = -p * pageWidth();
+        strip.animate().cancel();
+        if (animate) strip.animate().translationX(x).setDuration(230)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
+        else strip.setTranslationX(x);
+        drawDots();
+        if (changed) pager.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+    }
+
+    /** Follows the finger sideways; long-press on empty space opens the home menu. */
+    final class PagerFrame extends FrameLayout {
+        private final int slop;
+        private float downX, downY;
+        private boolean swiping;
+        private android.view.VelocityTracker vt;
+        private final Runnable longPress = () -> homeMenu(this);
+
+        PagerFrame(Context c) {
+            super(c);
+            slop = android.view.ViewConfiguration.get(c).getScaledTouchSlop();
+        }
+
+        private void track(MotionEvent e) {
+            if (vt == null) vt = android.view.VelocityTracker.obtain();
+            vt.addMovement(e);
+        }
+
+        @Override
+        public boolean onInterceptTouchEvent(MotionEvent e) {
+            track(e);
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    downX = e.getX(); downY = e.getY(); swiping = false;
+                    strip.animate().cancel();
+                    return false;
+                case MotionEvent.ACTION_MOVE:
+                    float dx = e.getX() - downX, dy = e.getY() - downY;
+                    if (Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy) * 1.1f) {
+                        swiping = true;          // take over from the icon under the finger
+                        return true;
+                    }
+                    return false;
+                default:
+                    if (!swiping && vt != null) { vt.recycle(); vt = null; }
+                    return false;
+            }
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            track(e);
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    downX = e.getX(); downY = e.getY(); swiping = false;
+                    strip.animate().cancel();
+                    postDelayed(longPress, android.view.ViewConfiguration.getLongPressTimeout());
+                    return true;
+                case MotionEvent.ACTION_MOVE: {
+                    float dx = e.getX() - downX, dy = e.getY() - downY;
+                    if (!swiping && Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy) * 1.1f) swiping = true;
+                    if (Math.abs(dx) > slop || Math.abs(dy) > slop) removeCallbacks(longPress);
+                    if (swiping) {
+                        int W = pageWidth();
+                        boolean edge = (page == 0 && dx > 0) || (page == grids.size() - 1 && dx < 0);
+                        strip.setTranslationX(-page * W + (edge ? dx * 0.3f : dx));
+                    }
+                    return true;
+                }
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL: {
+                    removeCallbacks(longPress);
+                    if (swiping) {
+                        float dx = e.getX() - downX;
+                        float vx = 0;
+                        if (vt != null) { vt.computeCurrentVelocity(1000); vx = vt.getXVelocity(); }
+                        int W = pageWidth(), target = page;
+                        if (dx < -W * 0.18f || vx < -650) target = page + 1;
+                        else if (dx > W * 0.18f || vx > 650) target = page - 1;
+                        snapTo(target, true);
+                    }
+                    swiping = false;
+                    if (vt != null) { vt.recycle(); vt = null; }
+                    return true;
+                }
+            }
+            return true;
         }
     }
 
@@ -931,35 +1067,53 @@ public class LauncherActivity extends Activity {
 
     private void refreshHome() {
         boolean labels = prefs.getBoolean("labels", true);
-        homeGrid.removeAllViews();
         badges.clear();
-        int cellW = (getResources().getDisplayMetrics().widthPixels - (int) (16 * dp)) / 4;
+        strip.removeAllViews();
+        grids.clear();
+        int W = pageWidth();
+        int cellW = W / 4;
         if (page >= pageCount()) page = pageCount() - 1;
-        List<String> home = pageList();
-        for (int i = 0; i < home.size(); i++) {
-            String entry = home.get(i);
-            View v;
-            if (isFolder(entry)) {
-                String id = folderId(entry);
-                List<String> apps = folderApps(id);
-                if (apps.isEmpty()) continue;
-                v = cell(folderIcon(apps), folderName(id), 58, labels);
-                v.setOnClickListener(x -> openFolder(id));
-                track(v, apps);
-            } else {
-                App a = byKey.get(entry);
-                if (a == null) continue;
-                v = cell(a.icon, a.label, 58, labels);
-                v.setOnClickListener(x -> launch(a, x));
-                track(v, Collections.singletonList(entry));
+        for (int pg = 0; pg < pageCount(); pg++) {
+            final int pgf = pg;
+            GridLayout g = new GridLayout(this);
+            g.setColumnCount(4);
+            g.setOnDragListener((v, ev) -> {
+                if (ev.getAction() == DragEvent.ACTION_DRAG_STARTED) return true;
+                if (ev.getAction() == DragEvent.ACTION_DROP) insertHome(Integer.MAX_VALUE, info(ev));
+                if (ev.getAction() == DragEvent.ACTION_DRAG_ENDED) onDragEnded();
+                return true;
+            });
+            List<String> home = getList(pageKey(pg));
+            for (int i = 0; i < home.size(); i++) {
+                String entry = home.get(i);
+                View v;
+                if (isFolder(entry)) {
+                    String id = folderId(entry);
+                    List<String> apps = folderApps(id);
+                    if (apps.isEmpty()) continue;
+                    v = cell(folderIcon(apps), folderName(id), 58, labels);
+                    v.setOnClickListener(x -> openFolder(id));
+                    track(v, apps);
+                } else {
+                    App a = byKey.get(entry);
+                    if (a == null) continue;
+                    v = cell(a.icon, a.label, 58, labels);
+                    v.setOnClickListener(x -> launch(a, x));
+                    track(v, Collections.singletonList(entry));
+                }
+                final int index = i;
+                v.setOnLongClickListener(x -> { startDrag(x, new DragInfo(entry, "page:" + pgf)); return true; });
+                v.setOnDragListener((x, ev) -> homeCellDrag(x, ev, index, entry));
+                GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+                lp.width = cellW;
+                g.addView(v, lp);
             }
-            final int index = i;
-            v.setOnLongClickListener(x -> { startDrag(x, new DragInfo(entry, "page:" + page)); return true; });
-            v.setOnDragListener((x, ev) -> homeCellDrag(x, ev, index, entry));
-            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
-            lp.width = cellW;
-            homeGrid.addView(v, lp);
+            strip.addView(g, new LinearLayout.LayoutParams(W, -1));
+            grids.add(g);
         }
+        homeGrid = grids.get(page);
+        strip.animate().cancel();
+        strip.setTranslationX(-page * W);
 
         drawDots();
 

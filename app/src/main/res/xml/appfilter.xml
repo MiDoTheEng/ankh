@@ -9,7 +9,6 @@
     <item component="ComponentInfo{com.google.android.apps.messaging/com.google.android.apps.messaging.ui.ConversationListActivity}" drawable="messages" />
     <item component="ComponentInfo{com.android.mms/com.android.mms.ui.ConversationList}" drawable="messages" />
     <!-- tut -->
-    <item component="ComponentInfo{com.midotheeng.ankh/com.midotheeng.ankh.MainActivity}" drawable="tut" />
     <item component="ComponentInfo{com.google.android.contacts/com.android.contacts.activities.PeopleActivity}" drawable="tut" />
     <item component="ComponentInfo{com.android.contacts/com.android.contacts.activities.PeopleActivity}" drawable="tut" />
     <!-- eye -->

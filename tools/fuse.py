@@ -44,6 +44,8 @@ def build(res):
     d = os.path.join(res, "drawable-nodpi")
     for name in BADGE:
         build_one(name, os.path.join(d, name + ".png"))
+        # the bare sign, which the Ankh launcher fuses with each app's own logo
+        build_one(name, os.path.join(d, "sign_" + name + ".png"), with_symbol=False)
 
 
 if __name__ == "__main__":

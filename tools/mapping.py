@@ -161,3 +161,7 @@ OFFICIAL_PKGS = {
 }
 for _k in M:
     M[_k] = [c for c in M[_k] if c.split("/")[0] not in OFFICIAL_PKGS]
+
+# The Ankh app shows its own Tutankhamun icon
+for _k in M:
+    M[_k] = [c for c in M[_k] if not c.startswith("com.midotheeng.ankh/")]
