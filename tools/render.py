@@ -1,6 +1,7 @@
 import os, subprocess, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from glyphs import G
+import glyphs_real  # authentic redraws override
 
 # Polished-gold gradients (banded like hammered metal) + a dark enamel edge and soft
 # shadow so each glyph stands on its own over any wallpaper — no tile, no circle.
@@ -14,7 +15,7 @@ DEFS = '''<defs>
  <stop offset="0" stop-color="#FFF6D2"/><stop offset=".45" stop-color="#F2CF6E"/><stop offset="1" stop-color="#C08A2A"/>
 </linearGradient>
 <filter id="fx" x="-15%" y="-15%" width="130%" height="135%" color-interpolation-filters="sRGB">
- <feMorphology in="SourceAlpha" operator="dilate" radius="2.4" result="d"/>
+ <feMorphology in="SourceAlpha" operator="dilate" radius="1.8" result="d"/>
  <feFlood flood-color="#2A1704" flood-opacity=".9"/><feComposite in2="d" operator="in" result="edge"/>
  <feGaussianBlur in="d" stdDeviation="3.2" result="b"/><feOffset in="b" dy="3.5" result="o"/>
  <feFlood flood-color="#000" flood-opacity=".45"/><feComposite in2="o" operator="in" result="sh"/>

@@ -2,6 +2,7 @@ import os, shutil, subprocess, sys
 from xml.sax.saxutils import escape
 sys.path.insert(0, os.path.dirname(__file__))
 from glyphs import G
+import glyphs_real
 from mapping import M, CATEGORIES
 import render
 

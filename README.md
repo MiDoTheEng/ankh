@@ -1,6 +1,6 @@
 # Ankh — Egyptian icon pack
 
-Gold-and-lapis icons in the style of ancient Egyptian jewelry, with pharaoh portraits (Tutankhamun's mask, Nefertiti, the Sphinx). No tiles or circles: each icon stands on its own.
+Icons drawn after real ancient Egyptian art — hieroglyph forms, tomb-painting colours and Tutankhamun’s gold and lapis jewelry, with pharaoh portraits (Tutankhamun's mask, Nefertiti, the Sphinx). No tiles or circles: each icon stands on its own.
 
 **Apply on Nothing Phone:** long-press the home screen → Wallpaper & style → Icon pack → Ankh.
 
