@@ -97,17 +97,17 @@ public class AodActivity extends Activity implements SensorEventListener {
         col.setGravity(Gravity.CENTER_HORIZONTAL);
 
         ImageView emblem = new ImageView(this);
-        int emblemRes = style.equals("roman") ? R.drawable.sign_roman_social
-                : style.equals("islamic") ? R.drawable.sign_islamic_social : R.drawable.sign_eye;
+        // a figure of the style above the clock: Nefertiti / a Roman emperor / a mosque
+        int emblemRes = style.equals("roman") ? R.drawable.aod_roman
+                : style.equals("islamic") ? R.drawable.aod_islamic : R.drawable.aod_egypt;
         emblem.setImageResource(emblemRes);
-        emblem.setColorFilter(dimFilter(0.45f));
-        col.addView(emblem, new LinearLayout.LayoutParams((int) (54 * dp), (int) (54 * dp)));
+        emblem.setColorFilter(dimFilter(0.55f, 0.7f));   // kept dim: AOD pixels cost battery
+        col.addView(emblem, new LinearLayout.LayoutParams((int) (150 * dp), (int) (150 * dp)));
 
         clock = new TextView(this);
         clock.setTextColor(DIM_GOLD);
         clock.setTypeface(Typeface.create(Typeface.SERIF, Typeface.NORMAL));
-        clock.setTextSize(style.equals("roman") ? 44 : 64);
-        if (style.equals("roman")) clock.setLetterSpacing(0.08f);
+        clock.setTextSize(64);
         clock.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2);
         cl.topMargin = (int) (6 * dp);
@@ -205,16 +205,7 @@ public class AodActivity extends Activity implements SensorEventListener {
         int hh = c.get(Calendar.HOUR_OF_DAY), mm = c.get(Calendar.MINUTE);
         boolean h24 = android.text.format.DateFormat.is24HourFormat(this);
         int hour = h24 ? hh : (hh % 12 == 0 ? 12 : hh % 12);
-        switch (style) {
-            case "roman":
-                clock.setText(roman(hour) + " · " + (mm == 0 ? "—" : roman(mm)));
-                break;
-            case "islamic":
-                clock.setText(arabicDigits(String.format(java.util.Locale.ROOT, "%d:%02d", hour, mm)));
-                break;
-            default:
-                clock.setText(String.format(java.util.Locale.ROOT, "%d:%02d", hour, mm));
-        }
+        clock.setText(String.format(java.util.Locale.ROOT, "%d:%02d", hour, mm));
         date.setText(android.text.format.DateFormat.format("EEEE, d MMMM", c));
     }
 
@@ -238,11 +229,13 @@ public class AodActivity extends Activity implements SensorEventListener {
         return b.toString();
     }
 
-    private static ColorMatrixColorFilter dimFilter(float k) {
+    private static ColorMatrixColorFilter dimFilter(float k) { return dimFilter(k, 0.35f); }
+
+    private static ColorMatrixColorFilter dimFilter(float k, float saturation) {
         ColorMatrix m = new ColorMatrix();
-        m.setSaturation(0.35f);
+        m.setSaturation(saturation);
         ColorMatrix scale = new ColorMatrix();
-        scale.setScale(k, k * 0.9f, k * 0.6f, 1f);
+        scale.setScale(k, k * 0.92f, k * 0.75f, 1f);
         m.postConcat(scale);
         return new ColorMatrixColorFilter(m);
     }

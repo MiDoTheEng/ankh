@@ -61,3 +61,6 @@ with open(f"{RES}/values/concepts.xml", "w") as f:
     for k, v in civs.CONCEPT.items():
         f.write(f'        <item>{k}={v}</item>\n')
     f.write('    </string-array>\n</resources>\n')
+# Pictures above the always-on display clock
+import aod_art
+aod_art.build(RES)
