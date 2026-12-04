@@ -196,7 +196,7 @@ public class LauncherActivity extends Activity {
         homeLayer.setOnLongClickListener(v -> { homeMenu(v); return true; });
         homeLayer.setOnDragListener((v, ev) -> {
             if (ev.getAction() == DragEvent.ACTION_DRAG_STARTED) return true;
-            if (ev.getAction() == DragEvent.ACTION_DROP) insertHome(Integer.MAX_VALUE, info(ev));
+            if (ev.getAction() == DragEvent.ACTION_DROP) later(ev, di -> insertHome(Integer.MAX_VALUE, di));
             if (ev.getAction() == DragEvent.ACTION_DRAG_ENDED) onDragEnded();
             return true;
         });
@@ -274,7 +274,7 @@ public class LauncherActivity extends Activity {
         dock.setMinimumHeight((int) (72 * dp));
         dock.setOnDragListener((v, ev) -> {
             if (ev.getAction() == DragEvent.ACTION_DRAG_STARTED) return true;
-            if (ev.getAction() == DragEvent.ACTION_DROP) insertDock(Integer.MAX_VALUE, info(ev));
+            if (ev.getAction() == DragEvent.ACTION_DROP) later(ev, di -> insertDock(Integer.MAX_VALUE, di));
             if (ev.getAction() == DragEvent.ACTION_DRAG_ENDED) onDragEnded();
             return true;
         });
@@ -411,7 +411,7 @@ public class LauncherActivity extends Activity {
                 case DragEvent.ACTION_DRAG_EXITED: v.setBackground(normal); return true;
                 case DragEvent.ACTION_DROP:
                     v.setBackground(normal);
-                    dropAction(action, info(ev));
+                    later(ev, di -> dropAction(action, di));
                     return true;
                 case DragEvent.ACTION_DRAG_ENDED: v.setBackground(normal); onDragEnded(); return true;
             }
@@ -893,7 +893,7 @@ public class LauncherActivity extends Activity {
                     return true;
                 case DragEvent.ACTION_DROP:
                     x.setBackground(idle);
-                    insertHome(Integer.MAX_VALUE, info(ev));
+                    later(ev, di -> insertHome(Integer.MAX_VALUE, di));
                     return true;
                 case DragEvent.ACTION_DRAG_ENDED:
                     x.setBackground(idle);
@@ -1079,7 +1079,7 @@ public class LauncherActivity extends Activity {
             g.setColumnCount(4);
             g.setOnDragListener((v, ev) -> {
                 if (ev.getAction() == DragEvent.ACTION_DRAG_STARTED) return true;
-                if (ev.getAction() == DragEvent.ACTION_DROP) insertHome(Integer.MAX_VALUE, info(ev));
+                if (ev.getAction() == DragEvent.ACTION_DROP) later(ev, di -> insertHome(Integer.MAX_VALUE, di));
                 if (ev.getAction() == DragEvent.ACTION_DRAG_ENDED) onDragEnded();
                 return true;
             });
@@ -1193,9 +1193,29 @@ public class LauncherActivity extends Activity {
         }
     }
 
+    /** Icon put back where it was picked up: show its menu (and don't rebuild under it). */
+    private boolean putBackMenu;
+    private void putBack(View v, DragInfo info) {
+        putBackMenu = true;
+        main.post(() -> menuFor(v, info));
+    }
+
+    /**
+     * Android tells every view that the drag ended while walking through them; changing the
+     * views during that walk crashes the app. So drop actions and the rebuild run right after.
+     */
+    private void later(DragEvent ev, java.util.function.Consumer<DragInfo> action) {
+        DragInfo di = info(ev);
+        main.post(() -> action.accept(di));
+    }
+
     private void onDragEnded() {
         if (!dragging) return;
         dragging = false;
+        main.post(this::afterDrag);
+    }
+
+    private void afterDrag() {
         if (dragOrigin != null) dragOrigin.setAlpha(1f);
         dragOrigin = null;
         if (folderOverlay.getVisibility() == View.INVISIBLE) {
@@ -1206,6 +1226,7 @@ public class LauncherActivity extends Activity {
         edgeLeft.setVisibility(View.GONE);
         edgeRight.setVisibility(View.GONE);
         if (edgeFlip != null) main.removeCallbacks(edgeFlip);
+        if (putBackMenu) { putBackMenu = false; return; }   // keep the icon the menu is attached to
         tidyPages();
         refreshHome();
     }
@@ -1227,9 +1248,10 @@ public class LauncherActivity extends Activity {
             case DragEvent.ACTION_DROP:
                 v.setBackground(null);
                 if (info == null) return true;
-                if (v == dragOrigin) { menuFor(v, info); return true; }
-                if (isCentre(v, ev) && !isFolder(info.entry)) mergeInto(index, target, info);
-                else insertHome(ev.getX() > v.getWidth() / 2f ? index + 1 : index, info);
+                if (v == dragOrigin) { putBack(v, info); return true; }
+                boolean centre = isCentre(v, ev) && !isFolder(info.entry);
+                int at = ev.getX() > v.getWidth() / 2f ? index + 1 : index;
+                main.post(() -> { if (centre) mergeInto(index, target, info); else insertHome(at, info); });
                 return true;
             case DragEvent.ACTION_DRAG_ENDED:
                 v.setBackground(null);
@@ -1251,8 +1273,9 @@ public class LauncherActivity extends Activity {
             case DragEvent.ACTION_DROP:
                 v.setBackground(null);
                 if (info == null) return true;
-                if (v == dragOrigin) { menuFor(v, info); return true; }
-                insertDock(ev.getX() > v.getWidth() / 2f ? index + 1 : index, info);
+                if (v == dragOrigin) { putBack(v, info); return true; }
+                int at = ev.getX() > v.getWidth() / 2f ? index + 1 : index;
+                main.post(() -> insertDock(at, info));
                 return true;
             case DragEvent.ACTION_DRAG_ENDED: v.setBackground(null); onDragEnded(); return true;
         }
