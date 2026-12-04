@@ -90,6 +90,14 @@ public class LauncherActivity extends Activity {
         ComponentName cn;
         Drawable icon;
         String group;   // automatic-folder group, or null
+        private Drawable drawerCopy;
+        Drawable drawerIcon() {
+            if (drawerCopy == null) {
+                Drawable.ConstantState cs = icon.getConstantState();
+                drawerCopy = cs != null ? cs.newDrawable().mutate() : icon;
+            }
+            return drawerCopy;
+        }
         String key() { return cn.flattenToString(); }
     }
 
@@ -106,6 +114,7 @@ public class LauncherActivity extends Activity {
     }
 
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final Runnable reloadApps = this::loadApps;
     private final ExecutorService exec = Executors.newSingleThreadExecutor();
     private final Map<String, Integer> themed = new HashMap<>();
     private final Map<String, App> byKey = new HashMap<>();
@@ -154,7 +163,10 @@ public class LauncherActivity extends Activity {
         loadApps();
 
         packageReceiver = new BroadcastReceiver() {
-            @Override public void onReceive(Context c, Intent i) { loadApps(); }
+            @Override public void onReceive(Context c, Intent i) {
+                main.removeCallbacks(reloadApps);
+                main.postDelayed(reloadApps, 1200);
+            }
         };
         IntentFilter f = new IntentFilter();
         f.addAction(Intent.ACTION_PACKAGE_ADDED);
@@ -514,7 +526,17 @@ public class LauncherActivity extends Activity {
             @SuppressWarnings("unchecked") List<String> keys = (List<String>) o[1];
             showCount((TextView) o[0], countFor(keys));
         }
-        if (adapter != null) adapter.notifyDataSetChanged();
+        // drawer: touch only the cells on screen (a full redraw stutters while scrolling)
+        if (grid != null && drawer.getVisibility() == View.VISIBLE) {
+            for (int i = 0; i < grid.getChildCount(); i++) {
+                Object tag = grid.getChildAt(i).getTag();
+                if (!(tag instanceof Object[]) || ((Object[]) tag).length < 4) continue;
+                Object[] h = (Object[]) tag;
+                if (!(h[3] instanceof App)) continue;
+                Integer c = BadgeService.counts.get(((App) h[3]).cn.getPackageName());
+                showCount((TextView) h[2], c == null ? 0 : c);
+            }
+        }
     }
 
     @Override
@@ -1471,6 +1493,7 @@ public class LauncherActivity extends Activity {
     // ================================================================== folders
 
     private String openFolderId;
+    private String openedName;
 
     private void openFolder(String id) {
         openFolderId = id;
@@ -1503,7 +1526,7 @@ public class LauncherActivity extends Activity {
         for (String k : folderApps(id)) {
             App a = byKey.get(k);
             if (a == null) continue;
-            View v = cell(a.icon, a.label, 54, true);
+            View v = cell(a.drawerIcon(), a.label, 54, true);
             v.setOnClickListener(x -> { launch(a, x); closeFolder(); });
             Integer fc = BadgeService.counts.get(a.cn.getPackageName());
             showCount((TextView) ((ViewGroup) v).getChildAt(0).getTag(), fc == null ? 0 : fc);
@@ -1527,8 +1550,10 @@ public class LauncherActivity extends Activity {
         folderOverlay.setAlpha(0f);
         panel.setScaleX(0.9f);
         panel.setScaleY(0.9f);
-        folderOverlay.animate().alpha(1f).setDuration(150).start();
-        panel.animate().scaleX(1f).scaleY(1f).setDuration(150).start();
+        // animate on GPU layers: the folder is drawn once, then just faded/scaled
+        folderOverlay.animate().alpha(1f).setDuration(140).withLayer().start();
+        panel.animate().scaleX(1f).scaleY(1f).setDuration(140).withLayer().start();
+        openedName = folderName(id);
     }
 
     private void saveFolderName(String id, EditText t) {
@@ -1538,16 +1563,19 @@ public class LauncherActivity extends Activity {
 
     private void closeFolder() {
         if (folderOverlay.getVisibility() != View.VISIBLE) return;
+        boolean renamed = false;
         View title = folderOverlay.findViewWithTag("title");
         if (title instanceof EditText && openFolderId != null) {
             saveFolderName(openFolderId, (EditText) title);
+            renamed = !folderName(openFolderId).equals(openedName);
             hideKeyboard(title);
         }
         openFolderId = null;
-        folderOverlay.animate().alpha(0f).setDuration(120).withEndAction(() -> {
+        final boolean refresh = renamed;
+        folderOverlay.animate().alpha(0f).setDuration(110).withLayer().withEndAction(() -> {
             folderOverlay.setVisibility(View.GONE);
             folderOverlay.removeAllViews();
-            refreshHome();
+            if (refresh) refreshHome();          // only a new name needs the home screen redrawn
         }).start();
     }
 
@@ -1693,6 +1721,8 @@ public class LauncherActivity extends Activity {
         m.getMenu().add("Sort apps into folders now");
         m.getMenu().add(auto ? "Turn off automatic folders" : "Turn on automatic folders");
         if (!BadgeService.isEnabled(this)) m.getMenu().add("Show notification counts");
+        boolean lockOn = prefs.getBoolean("lockscreen", true) && LockService.isRunning();
+        m.getMenu().add(lockOn ? "Turn off Ankh lock screen" : "Turn on Ankh lock screen");
         m.getMenu().add("Icon gallery");
         m.getMenu().add("Choose home app");
         m.setOnMenuItemClickListener(it -> {
@@ -1704,6 +1734,17 @@ public class LauncherActivity extends Activity {
                     break;
                 case "Icon gallery": openIntent(new Intent(this, MainActivity.class)); break;
                 case "Choose home app": openIntent(new Intent(Settings.ACTION_HOME_SETTINGS)); break;
+                case "Turn off Ankh lock screen":
+                    prefs.edit().putBoolean("lockscreen", false).apply();
+                    toast("Ankh lock screen off");
+                    break;
+                case "Turn on Ankh lock screen":
+                    prefs.edit().putBoolean("lockscreen", true).apply();
+                    if (!LockService.isRunning()) {
+                        toast("Turn on \"Ankh: lock screen & double-tap to lock\"");
+                        openIntent(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                    } else toast("Ankh lock screen on");
+                    break;
                 case "Show notification counts":
                     toast("Turn on \"Ankh notification counts\"");
                     openIntent(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
@@ -1766,7 +1807,7 @@ public class LauncherActivity extends Activity {
                 t.setEllipsize(TextUtils.TruncateAt.END);
                 t.setGravity(Gravity.CENTER);
                 box.addView(t, new LinearLayout.LayoutParams(-1, -2));
-                box.setTag(new Object[]{iv, t, bd});
+                box.setTag(new Object[]{iv, t, bd, null});
             } else {
                 box = (LinearLayout) convert;
                 Object[] h = (Object[]) box.getTag();
@@ -1775,8 +1816,12 @@ public class LauncherActivity extends Activity {
             }
             TextView badge = (TextView) ((Object[]) box.getTag())[2];
             App a = shown.get(p);
-            iv.setImageDrawable(a.icon);
-            t.setText(a.label);
+            Object[] holder = (Object[]) box.getTag();
+            if (holder[3] != a) {                      // only rebind when the cell shows a new app
+                iv.setImageDrawable(a.drawerIcon());
+                t.setText(a.label);
+                holder[3] = a;
+            }
             Integer c = BadgeService.counts.get(a.cn.getPackageName());
             showCount(badge, c == null ? 0 : c);
             return box;

@@ -70,11 +70,23 @@
             </intent-filter>
         </service>
 
+        <!-- Ankh lock screen (sits on top of the phone's secure lock) -->
+        <activity
+            android:name=".LockActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Ankh.Home" />
+
         <!-- Double-tap the home screen to lock the phone -->
         <service
             android:name=".LockService"
             android:exported="false"
-            android:label="Ankh: double-tap to lock"
+            android:label="Ankh: lock screen &amp; double-tap to lock"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />

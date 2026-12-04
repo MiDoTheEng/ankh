@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lock_service_description">Lets you double-tap an empty spot on the Ankh home screen to lock your phone. It reads nothing on your screen and does nothing else.</string>
+    <string name="lock_service_description">Shows the Ankh lock screen when your screen turns on, and lets you double-tap an empty spot on the Ankh home screen to lock your phone. It reads nothing on your screen.</string>
 </resources>

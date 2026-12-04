@@ -59,6 +59,7 @@ public class BadgeService extends NotificationListenerService {
                 m.put(pkg, old == null ? add : old + add);
             }
         }
+        if (m.equals(counts)) return;          // nothing visible changed
         counts.clear();
         counts.putAll(m);
         if (onChange != null) onChange.run();
