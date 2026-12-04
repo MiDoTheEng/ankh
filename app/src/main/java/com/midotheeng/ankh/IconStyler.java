@@ -33,11 +33,12 @@ final class IconStyler {
         Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
         if (sign != null) {
             Bitmap s = trim(sign);
-            drawFit(c, s, new Rect(0, 0, (int) (S * 0.74f), (int) (S * 0.74f)), p);
-            Rect mr = fitRect(mark, new Rect((int) (S * 0.44f), (int) (S * 0.44f), S, S));
+            // the sign leads; the app's own logo is a small companion in the lower corner
+            drawFit(c, s, new Rect(0, 0, (int) (S * 0.84f), (int) (S * 0.84f)), p);
+            Rect mr = fitRect(mark, new Rect((int) (S * 0.61f), (int) (S * 0.61f), (int) (S * 0.99f), (int) (S * 0.99f)));
             // dark separation so the logo sits clearly on top of the sign
-            Bitmap halo = solid(dilate(scaled(mark, mr.width(), mr.height()), 4), INK);
-            c.drawBitmap(halo, mr.left - 4, mr.top - 4, p);
+            Bitmap halo = solid(dilate(scaled(mark, mr.width(), mr.height()), 3), INK);
+            c.drawBitmap(halo, mr.left - 3, mr.top - 3, p);
             c.drawBitmap(mark, null, mr, p);
         } else {
             drawFit(c, mark, new Rect((int) (S * 0.07f), (int) (S * 0.07f), (int) (S * 0.93f), (int) (S * 0.93f)), p);
