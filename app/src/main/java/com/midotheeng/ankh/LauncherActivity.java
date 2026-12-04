@@ -80,7 +80,8 @@ public class LauncherActivity extends Activity {
     private static final int GOLD = 0xFFE9C46A;
     private static final int CREAM = 0xFFF6ECD4;
     private static final int LAPIS_GLASS = 0x8C0B1A45;
-    private static final int MAX_HOME = 28;
+    /** Icons per page; measured from the screen (see homeGrid layout listener). */
+    private int capacity = 16;
     private static final int MAX_DOCK = 5;
     private static final String FOLDER = "folder:";
 
@@ -224,7 +225,6 @@ public class LauncherActivity extends Activity {
         clp.topMargin = (int) (6 * dp);
         homeLayer.addView(cartouche, clp);
 
-        homeLayer.addView(new View(this), new LinearLayout.LayoutParams(1, 0, 1f));
 
         homeGrid = new GridLayout(this);
         homeGrid.setColumnCount(4);
@@ -234,7 +234,20 @@ public class LauncherActivity extends Activity {
             if (ev.getAction() == DragEvent.ACTION_DRAG_ENDED) onDragEnded();
             return true;
         });
-        homeLayer.addView(homeGrid, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(-1, 0, 1f);
+        glp.topMargin = (int) (12 * dp);
+        homeLayer.addView(homeGrid, glp);
+        // how many icons fit on a page is measured from the space the grid actually gets
+        homeGrid.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, orr, ob) -> {
+            int h = b - t;
+            if (h <= 0) return;
+            int rows = Math.max(1, (int) (h / cellHeightPx()));
+            int cap = Math.max(4, rows * 4);
+            if (cap != capacity) {
+                capacity = cap;
+                main.post(() -> { reflow(); refreshHome(); });
+            }
+        });
 
         dots = new LinearLayout(this);
         dots.setGravity(Gravity.CENTER);
@@ -578,6 +591,8 @@ public class LauncherActivity extends Activity {
                 if (!prefs.contains("home")) seedDefaults();
                 if (prefs.getBoolean("auto", true)) autoFolders();
                 tidyFolders();
+                moveFoldersOffMainScreen();
+                reflow();
                 refreshHome();
                 filter(search.getText().toString());
             });
@@ -663,6 +678,48 @@ public class LauncherActivity extends Activity {
             homeGrid.setAlpha(0.3f);
             homeGrid.animate().translationX(0).alpha(1f).setDuration(180).start();
         }
+    }
+
+    private float cellHeightPx() {
+        for (int i = 0; i < homeGrid.getChildCount(); i++) {
+            int h = homeGrid.getChildAt(i).getHeight();
+            if (h > 0) return h;
+        }
+        boolean labels = prefs.getBoolean("labels", true);
+        return (labels ? 96 : 80) * dp;
+    }
+
+    /** Make every page fit the screen: extra icons move to the start of the next page. */
+    private void reflow() {
+        if (capacity <= 0) return;
+        for (int p = 0; p < pageCount(); p++) {
+            List<String> l = getList(pageKey(p));
+            if (l.size() <= capacity) continue;
+            List<String> extra = new ArrayList<>(l.subList(capacity, l.size()));
+            putList(pageKey(p), new ArrayList<>(l.subList(0, capacity)));
+            if (p + 1 >= pageCount()) prefs.edit().putInt("pages", p + 2).apply();
+            List<String> next = getList(pageKey(p + 1));
+            next.addAll(0, extra);
+            putList(pageKey(p + 1), next);
+        }
+    }
+
+    /** Once: move the automatic folders off the main screen onto the pages after it. */
+    private void moveFoldersOffMainScreen() {
+        if (prefs.getBoolean("foldersMoved1", false)) return;
+        List<String> main0 = getList(pageKey(0));
+        List<String> moved = new ArrayList<>();
+        for (String e : main0)
+            if (isFolder(e) && prefs.getString("f." + folderId(e) + ".group", null) != null) moved.add(e);
+        if (!moved.isEmpty()) {
+            main0.removeAll(moved);
+            putList(pageKey(0), main0);
+            if (pageCount() < 2) prefs.edit().putInt("pages", 2).apply();
+            List<String> p1 = getList(pageKey(1));
+            p1.addAll(0, moved);
+            putList(pageKey(1), p1);
+        }
+        prefs.edit().putBoolean("foldersMoved1", true).apply();
     }
 
     /** Drop empty pages (except the first) and close the gaps. */
@@ -777,7 +834,20 @@ public class LauncherActivity extends Activity {
         for (String[] row : g) for (int i = 1; i < row.length; i++) GROUPS.put(row[i], row[0]);
     }
 
+    /** Official apps keep their own icons, but still go in the right folder. */
+    private static final Map<String, String> OFFICIAL = new HashMap<>();
+    static {
+        OFFICIAL.put("ae.gov.adnoc", "Rides & cars");
+        OFFICIAL.put("abudhabi.tamm.live", "Government");
+        OFFICIAL.put("ae.uaepass.mainapp", "Government");
+        OFFICIAL.put("com.uaemoi.smartservices", "Government");
+        OFFICIAL.put("com.echannels.moismartservices", "Government");
+        OFFICIAL.put("com.doh.sahatna", "Health");
+        OFFICIAL.put("ae.damanhealth.daman", "Health");
+    }
+
     private String groupOf(Integer drawableId, android.content.pm.ApplicationInfo ai) {
+        if (ai != null && OFFICIAL.containsKey(ai.packageName)) return OFFICIAL.get(ai.packageName);
         if (drawableId != null) return GROUPS.get(getResources().getResourceEntryName(drawableId));
         if (ai == null) return null;
         if (ai.category == android.content.pm.ApplicationInfo.CATEGORY_GAME
@@ -832,10 +902,11 @@ public class LauncherActivity extends Activity {
                 int targetPage = -1, at = -1;
                 for (int p = 0; p < pageCount() && targetPage < 0; p++) {
                     List<String> l = getList(pageKey(p));
+                    if (p == 0) continue;   // the main screen stays yours; folders go on the pages after it
                     for (int i = 0; i < l.size(); i++) if (keys.contains(l.get(i))) { targetPage = p; at = i; break; }
                 }
                 if (targetPage < 0) {
-                    for (int p = 0; p < pageCount(); p++) if (getList(pageKey(p)).size() < MAX_HOME) { targetPage = p; break; }
+                    for (int p = 1; p < pageCount(); p++) if (getList(pageKey(p)).size() < capacity) { targetPage = p; break; }
                     if (targetPage < 0) { targetPage = pageCount(); prefs.edit().putInt("pages", targetPage + 1).apply(); }
                     at = getList(pageKey(targetPage)).size();
                 }
@@ -1066,13 +1137,11 @@ public class LauncherActivity extends Activity {
         if (old >= 0) {
             h.remove(old);
             if (old < pos) pos--;
-        } else if (h.size() >= MAX_HOME) {
-            toast("This page is full — hold the icon at the right edge for a new page");
-            return;
         }
         pos = Math.max(0, Math.min(pos, h.size()));
         h.add(pos, info.entry);
         putList(key, h);
+        reflow();   // a full page pushes its last icon on to the next page
         tidyFolders();
         refreshHome();
     }
@@ -1448,10 +1517,13 @@ public class LauncherActivity extends Activity {
                     break;
                 case "Sort apps into folders now":
                     prefs.edit().remove("auto.out").remove("auto.gone").putBoolean("auto", true).apply();
+                    prefs.edit().remove("foldersMoved1").apply();
                     autoFolders();
                     tidyFolders();
+                    moveFoldersOffMainScreen();
+                    reflow();
                     refreshHome();
-                    toast("Apps sorted into folders");
+                    toast("Apps sorted into folders — swipe left to see them");
                     break;
                 case "Turn off automatic folders":
                     prefs.edit().putBoolean("auto", false).apply();

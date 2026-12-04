@@ -206,7 +206,6 @@
     <item component="ComponentInfo{com.careem.acma/com.careem.superapp.feature.launcher.LauncherActivity}" drawable="chariot" />
     <item component="ComponentInfo{com.ubercab/com.ubercab.presidio.app.core.root.RootActivity}" drawable="chariot" />
     <item component="ComponentInfo{com.ubercab/com.ubercab.UberActivity}" drawable="chariot" />
-    <item component="ComponentInfo{ae.gov.adnoc/ae.gov.adnoc.ui.onboarding.splash.view.SplashActivity}" drawable="chariot" />
     <item component="ComponentInfo{com.salik.smartsalik/com.salik.ui.main.MainActivity}" drawable="chariot" />
     <item component="ComponentInfo{parkin.ae.dev/parkin.ae.feature_launcher.LauncherActivity}" drawable="chariot" />
     <!-- food -->
@@ -228,8 +227,6 @@
     <item component="ComponentInfo{com.google.android.apps.fitness/com.google.android.apps.fitness.welcome.WelcomeActivity}" drawable="fitness" />
     <item component="ComponentInfo{com.google.android.apps.healthdata/com.google.android.apps.healthdata.home.HomeActivity}" drawable="fitness" />
     <item component="ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.HealthBrandedAlias}" drawable="fitness" />
-    <item component="ComponentInfo{ae.damanhealth.daman/ae.damanhealth.daman.MainActivity}" drawable="fitness" />
-    <item component="ComponentInfo{com.doh.sahatna/com.doh.sahatna.SplashActivity}" drawable="fitness" />
     <!-- dock -->
     <item component="ComponentInfo{com.midotheeng.dock/com.midotheeng.dock.MainActivity}" drawable="dock" />
     <!-- relay -->
@@ -305,11 +302,7 @@
     <item component="ComponentInfo{org.lichess.mobileV2/org.lichess.mobileV2.MainActivity}" drawable="games" />
     <item component="ComponentInfo{com.pl.premierleague/com.pulselive.premierleague25.main.MainActivity}" drawable="games" />
     <!-- government -->
-    <item component="ComponentInfo{abudhabi.tamm.live/ae.government.tamm.UAEFlagIcon}" drawable="government" />
-    <item component="ComponentInfo{com.uaemoi.smartservices/com.uaemoi.app.SplashActivity}" drawable="government" />
-    <item component="ComponentInfo{com.echannels.moismartservices/com.echannels.moismartservices.MainActivityNationalDay}" drawable="government" />
     <!-- identity -->
-    <item component="ComponentInfo{ae.uaepass.mainapp/ae.uaepass.mainapp.core.platform.main.MainActivity}" drawable="identity" />
     <!-- bank -->
     <item component="ComponentInfo{com.adcb.nexgen/com.adcb.bank.MainActivity}" drawable="bank" />
     <item component="ComponentInfo{com.adib.mobile/com.adib.mobile.launcher.UAEFlagLauncher}" drawable="bank" />

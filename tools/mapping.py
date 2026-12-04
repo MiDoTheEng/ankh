@@ -148,3 +148,16 @@ for _k, _v in {'phone': [], 'calendar': ['com.google.android.calendar/com.androi
     M.setdefault(_k, [])
     M[_k] += [c for c in _v if c not in M[_k]]
 CATEGORIES.insert(4, ("Life in the UAE", ["games", "government", "identity", "home", "hotel", "flights", "telecom", "owl", "gym", "lotus", "iconpack"]))
+
+# --- Official apps keep their own icons (no Egyptian redraw) ---
+OFFICIAL_PKGS = {
+    "ae.gov.adnoc",                      # ADNOC Distribution
+    "abudhabi.tamm.live",                # TAMM
+    "ae.uaepass.mainapp",                # UAE PASS
+    "com.uaemoi.smartservices",          # MOI UAE
+    "com.echannels.moismartservices",    # UAEICP
+    "com.doh.sahatna",                   # Sahatna (DoH)
+    "ae.damanhealth.daman",              # Daman
+}
+for _k in M:
+    M[_k] = [c for c in M[_k] if c.split("/")[0] not in OFFICIAL_PKGS]
