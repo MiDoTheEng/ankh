@@ -6,4 +6,12 @@
         <item name="android:navigationBarColor">#FF0A1128</item>
         <item name="android:colorAccent">#FFE0B04F</item>
     </style>
+    <style name="Theme.Ankh.Home" parent="android:Theme.Material.Wallpaper.NoTitleBar">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">#FFE0B04F</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
 </resources>

@@ -22,7 +22,7 @@ render.render(render.icon_svg("tut"), f"{RES}/mipmap-xxxhdpi/ic_launcher.png")
 # Real hieroglyphs (Noto Sans Egyptian Hieroglyphs) replace the hand-drawn versions where defined
 import signs_render
 for n in signs_render.S:
-    signs_render.render_icon(n, f"{out}/{n}.png")
+    signs_render.render_icon(n, f"{out}/{n}.png", size=576 if n == "cartouche_name" else 192)
 
 lines = ['<?xml version="1.0" encoding="utf-8"?>', "<resources>"]
 for name, comps in M.items():
@@ -46,3 +46,6 @@ print("icons:", len(G), "components:", sum(len(v) for v in M.values()))
 # Real photographs of the statues (Tutankhamun's mask, Nefertiti's bust) override the drawings
 import photo_icons
 photo_icons.build(RES)
+# Function badges (clock for Clock, envelope for Mail ...) on top of every glyph
+import badges
+badges.build(RES)

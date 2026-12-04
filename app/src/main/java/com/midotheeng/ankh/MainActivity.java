@@ -131,8 +131,13 @@ public class MainActivity extends Activity {
         card.setLayoutParams(lp);
 
         card.addView(text(themed + " of your " + apps.size() + " apps have an Egyptian icon", 16, TEXT, true));
-        card.addView(text("To apply on Nothing Phone: long-press the home screen → Wallpaper & style "
-                + "→ Icon pack → Ankh.", 14, 0xFFB9B4A6, false));
+        card.addView(text("Use Ankh as your whole home screen (button below), or keep Nothing Launcher and pick "
+                + "Ankh under long-press home → Wallpaper & style → Icon pack.", 14, 0xFFB9B4A6, false));
+
+        card.addView(button("Use Ankh as my home screen", dp, v -> {
+            try { startActivity(new Intent(android.provider.Settings.ACTION_HOME_SETTINGS)); }
+            catch (Exception e) { Toast.makeText(this, "Open Settings → Apps → Default apps → Home app", Toast.LENGTH_LONG).show(); }
+        }));
 
         if (!missing.isEmpty()) {
             TextView btn = text("Copy list of apps without an icon (" + missing.size() + ")", 14, 0xFF0A1128, true);
@@ -154,6 +159,22 @@ public class MainActivity extends Activity {
             card.addView(btn);
         }
         return card;
+    }
+
+    private TextView button(String label, float dp, View.OnClickListener l) {
+        TextView btn = text(label, 14, 0xFF0A1128, true);
+        btn.setGravity(Gravity.CENTER);
+        int bp = (int) (12 * dp);
+        btn.setPadding(bp, bp, bp, bp);
+        GradientDrawable bb = new GradientDrawable();
+        bb.setColor(GOLD);
+        bb.setCornerRadius(24 * dp);
+        btn.setBackground(bb);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-1, -2);
+        blp.topMargin = (int) (12 * dp);
+        btn.setLayoutParams(blp);
+        btn.setOnClickListener(l);
+        return btn;
     }
 
     private View iconCell(String name, int id, int cell, float dp) {

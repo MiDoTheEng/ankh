@@ -61,6 +61,10 @@ S = {
  "linkedin": [("A001", RED, ONE)],
  "video": [("N008", RED, ONE)],
  "games": [("Y005", OCHRE, ONE)],
+ # Ahmed (ʾḥmd) in a cartouche: vulture ʾ, twisted wick ḥ, owl m, hand d
+ "cartouche_name": [("V010", WHITE, (8, 50, 184, 142)),
+                    ("G001", OCHRE, (30, 66, 66, 126)), ("V028", RED, (68, 64, 86, 128)),
+                    ("G017", GREEN, (88, 66, 122, 126)), ("D046", RED, (124, 82, 160, 112))],
  "government": [("A051", RED, ONE)],
  "identity": [("V010", RED, ONE)],
  "home": [("O004", OCHRE, ONE)],
