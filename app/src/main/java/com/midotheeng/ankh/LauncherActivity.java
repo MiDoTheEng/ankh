@@ -131,6 +131,8 @@ public class LauncherActivity extends Activity {
     private LinearLayout dots;
     private View edgeLeft, edgeRight;
     private Runnable edgeFlip;
+    /** Badge views on screen and the app keys each one totals. */
+    private final List<Object[]> badges = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle b) {
@@ -431,9 +433,15 @@ public class LauncherActivity extends Activity {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setPadding(0, (int) (6 * dp), 0, (int) (6 * dp));
+        FrameLayout frame = new FrameLayout(this);
         ImageView iv = new ImageView(this);
         iv.setImageDrawable(icon);
-        box.addView(iv, new LinearLayout.LayoutParams((int) (iconDp * dp), (int) (iconDp * dp)));
+        int isz = (int) (iconDp * dp), pad = (int) (7 * dp);
+        frame.addView(iv, new FrameLayout.LayoutParams(isz, isz, Gravity.CENTER));
+        TextView badge = badgeView();
+        frame.addView(badge, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END));
+        frame.setTag(badge);
+        box.addView(frame, new LinearLayout.LayoutParams(isz + 2 * pad, isz + pad));
         if (showLabel) {
             TextView t = new TextView(this);
             t.setText(label);
@@ -446,6 +454,76 @@ public class LauncherActivity extends Activity {
             box.addView(t, new LinearLayout.LayoutParams((int) (80 * dp), -2));
         }
         return box;
+    }
+
+    private TextView badgeView() {
+        TextView b = new TextView(this);
+        b.setTextSize(11);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setTextColor(0xFFFFF6E0);
+        b.setGravity(Gravity.CENTER);
+        b.setMinWidth((int) (20 * dp));
+        b.setMinHeight((int) (20 * dp));
+        b.setPadding((int) (5 * dp), 0, (int) (5 * dp), 0);
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(0xFFC9372A);
+        g.setCornerRadius(10 * dp);
+        g.setStroke((int) Math.max(1, 1.5f * dp), GOLD);
+        b.setBackground(g);
+        b.setVisibility(View.GONE);
+        return b;
+    }
+
+    /** Remember which badge shows the total of which apps. */
+    private void track(View cell, List<String> keys) {
+        View frame = ((ViewGroup) cell).getChildAt(0);
+        badges.add(new Object[]{frame.getTag(), keys});
+    }
+
+    private int countFor(List<String> keys) {
+        int n = 0;
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (String k : keys) {
+            App a = byKey.get(k);
+            if (a == null || !seen.add(a.cn.getPackageName())) continue;
+            Integer c = BadgeService.counts.get(a.cn.getPackageName());
+            if (c != null) n += c;
+        }
+        return n;
+    }
+
+    private static void showCount(TextView b, int n) {
+        if (n <= 0) { b.setVisibility(View.GONE); return; }
+        b.setText(n > 99 ? "99+" : String.valueOf(n));
+        b.setVisibility(View.VISIBLE);
+    }
+
+    private void refreshBadges() {
+        for (Object[] o : badges) {
+            @SuppressWarnings("unchecked") List<String> keys = (List<String>) o[1];
+            showCount((TextView) o[0], countFor(keys));
+        }
+        if (adapter != null) adapter.notifyDataSetChanged();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        BadgeService.onChange = this::refreshBadges;   // live updates only while you can see them
+        refreshBadges();
+        if (!BadgeService.isEnabled(this) && !prefs.getBoolean("askedCounts", false)) {
+            prefs.edit().putBoolean("askedCounts", true).apply();
+            main.postDelayed(() -> {
+                toast("Turn on \"Ankh notification counts\" to see numbers on your icons");
+                openIntent(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+            }, 900);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        BadgeService.onChange = null;
+        super.onPause();
     }
 
     // ================================================================== data
@@ -783,6 +861,7 @@ public class LauncherActivity extends Activity {
     private void refreshHome() {
         boolean labels = prefs.getBoolean("labels", true);
         homeGrid.removeAllViews();
+        badges.clear();
         int cellW = (getResources().getDisplayMetrics().widthPixels - (int) (16 * dp)) / 4;
         if (page >= pageCount()) page = pageCount() - 1;
         List<String> home = pageList();
@@ -795,11 +874,13 @@ public class LauncherActivity extends Activity {
                 if (apps.isEmpty()) continue;
                 v = cell(folderIcon(apps), folderName(id), 58, labels);
                 v.setOnClickListener(x -> openFolder(id));
+                track(v, apps);
             } else {
                 App a = byKey.get(entry);
                 if (a == null) continue;
                 v = cell(a.icon, a.label, 58, labels);
                 v.setOnClickListener(x -> launch(a, x));
+                track(v, Collections.singletonList(entry));
             }
             final int index = i;
             v.setOnLongClickListener(x -> { startDrag(x, new DragInfo(entry, "page:" + page)); return true; });
@@ -818,11 +899,13 @@ public class LauncherActivity extends Activity {
             if (a == null) continue;
             View v = cell(a.icon, a.label, 54, false);
             v.setOnClickListener(x -> launch(a, x));
+            track(v, Collections.singletonList(a.key()));
             final int index = j;
             v.setOnLongClickListener(x -> { startDrag(x, new DragInfo(a.key(), "dock")); return true; });
             v.setOnDragListener((x, ev) -> dockCellDrag(x, ev, index));
             dock.addView(v, new LinearLayout.LayoutParams(0, -2, 1f));
         }
+        refreshBadges();
     }
 
     /** 2x2 preview of the first four apps on a gold-rimmed lapis tile. */
@@ -1160,6 +1243,8 @@ public class LauncherActivity extends Activity {
             if (a == null) continue;
             View v = cell(a.icon, a.label, 54, true);
             v.setOnClickListener(x -> { launch(a, x); closeFolder(); });
+            Integer fc = BadgeService.counts.get(a.cn.getPackageName());
+            showCount((TextView) ((ViewGroup) v).getChildAt(0).getTag(), fc == null ? 0 : fc);
             v.setOnLongClickListener(x -> { startDrag(x, new DragInfo(a.key(), FOLDER + id)); return true; });
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = cellW;
@@ -1345,6 +1430,7 @@ public class LauncherActivity extends Activity {
         boolean auto = prefs.getBoolean("auto", true);
         m.getMenu().add("Sort apps into folders now");
         m.getMenu().add(auto ? "Turn off automatic folders" : "Turn on automatic folders");
+        if (!BadgeService.isEnabled(this)) m.getMenu().add("Show notification counts");
         m.getMenu().add("Icon gallery");
         m.getMenu().add("Choose home app");
         m.setOnMenuItemClickListener(it -> {
@@ -1356,6 +1442,10 @@ public class LauncherActivity extends Activity {
                     break;
                 case "Icon gallery": openIntent(new Intent(this, MainActivity.class)); break;
                 case "Choose home app": openIntent(new Intent(Settings.ACTION_HOME_SETTINGS)); break;
+                case "Show notification counts":
+                    toast("Turn on \"Ankh notification counts\"");
+                    openIntent(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                    break;
                 case "Sort apps into folders now":
                     prefs.edit().remove("auto.out").remove("auto.gone").putBoolean("auto", true).apply();
                     autoFolders();
@@ -1398,7 +1488,12 @@ public class LauncherActivity extends Activity {
                 box.setOrientation(LinearLayout.VERTICAL);
                 box.setGravity(Gravity.CENTER_HORIZONTAL);
                 iv = new ImageView(LauncherActivity.this);
-                box.addView(iv, new LinearLayout.LayoutParams((int) (54 * dp), (int) (54 * dp)));
+                FrameLayout fr = new FrameLayout(LauncherActivity.this);
+                int isz = (int) (54 * dp), pad = (int) (7 * dp);
+                fr.addView(iv, new FrameLayout.LayoutParams(isz, isz, Gravity.CENTER));
+                TextView bd = badgeView();
+                fr.addView(bd, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END));
+                box.addView(fr, new LinearLayout.LayoutParams(isz + 2 * pad, isz + pad));
                 t = new TextView(LauncherActivity.this);
                 t.setTextSize(12);
                 t.setTextColor(CREAM);
@@ -1406,16 +1501,19 @@ public class LauncherActivity extends Activity {
                 t.setEllipsize(TextUtils.TruncateAt.END);
                 t.setGravity(Gravity.CENTER);
                 box.addView(t, new LinearLayout.LayoutParams(-1, -2));
-                box.setTag(new Object[]{iv, t});
+                box.setTag(new Object[]{iv, t, bd});
             } else {
                 box = (LinearLayout) convert;
                 Object[] h = (Object[]) box.getTag();
                 iv = (ImageView) h[0];
                 t = (TextView) h[1];
             }
+            TextView badge = (TextView) ((Object[]) box.getTag())[2];
             App a = shown.get(p);
             iv.setImageDrawable(a.icon);
             t.setText(a.label);
+            Integer c = BadgeService.counts.get(a.cn.getPackageName());
+            showCount(badge, c == null ? 0 : c);
             return box;
         }
     }
