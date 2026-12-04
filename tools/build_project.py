@@ -46,6 +46,6 @@ print("icons:", len(G), "components:", sum(len(v) for v in M.values()))
 # Real photographs of the statues (Tutankhamun's mask, Nefertiti's bust) override the drawings
 import photo_icons
 photo_icons.build(RES)
-# Function badges (clock for Clock, envelope for Mail ...) on top of every glyph
-import badges
-badges.build(RES)
+# Function symbols (clock for Clock, envelope for Mail ...) merged into every glyph
+import merge
+print(merge.build(RES))
