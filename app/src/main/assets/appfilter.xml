@@ -20,10 +20,12 @@
     <item component="ComponentInfo{com.android.camera/com.android.camera.Camera}" drawable="eye" />
     <item component="ComponentInfo{com.mediatek.camera/com.mediatek.camera.CameraLauncher}" drawable="eye" />
     <item component="ComponentInfo{app.tint.filters/app.tint.CameraActivity}" drawable="eye" />
+    <item component="ComponentInfo{com.nothing.camera/com.nothing.camera.activity.CameraActivity}" drawable="eye" />
     <!-- gallery -->
     <item component="ComponentInfo{com.nothing.gallery/com.nothing.gallery.MainActivity}" drawable="gallery" />
     <item component="ComponentInfo{com.nothing.gallery/com.android.gallery3d.app.GalleryActivity}" drawable="gallery" />
     <item component="ComponentInfo{com.google.android.apps.photosgo/com.google.android.apps.photosgo.home.HomeActivity}" drawable="gallery" />
+    <item component="ComponentInfo{com.nothing.gallery/com.nothing.gallery.activity.EntryActivity}" drawable="gallery" />
     <!-- nefertiti -->
     <item component="ComponentInfo{com.google.android.apps.photos/com.google.android.apps.photos.home.HomeActivity}" drawable="nefertiti" />
     <!-- sphinx -->
@@ -31,21 +33,31 @@
     <item component="ComponentInfo{com.azure.authenticator/com.azure.authenticator.ui.PhoneFactorActivity}" drawable="sphinx" />
     <item component="ComponentInfo{com.x8bit.bitwarden/com.x8bit.bitwarden.MainActivity}" drawable="sphinx" />
     <item component="ComponentInfo{com.google.android.gms/com.google.android.gms.app.settings.GoogleSettingsLink}" drawable="sphinx" />
+    <item component="ComponentInfo{com.google.android.apps.authenticator2/com.google.android.apps.authenticator2.main.MainActivity}" drawable="sphinx" />
+    <item component="ComponentInfo{oracle.idm.mobile.authenticator/oracle.idm.mobile.authenticator.ui.SplashActivity}" drawable="sphinx" />
+    <item component="ComponentInfo{com.google.android.apps.safetyhub/com.google.android.apps.safetyhub.LauncherActivity}" drawable="sphinx" />
+    <item component="ComponentInfo{free.vpn.unblock.proxy.vpn.master.pro/free.vpn.unblock.proxy.vpn.master.pro.activity.GodActivity}" drawable="sphinx" />
     <!-- settings -->
     <item component="ComponentInfo{com.android.settings/com.android.settings.Settings}" drawable="settings" />
+    <item component="ComponentInfo{ru.maximoff.apktool/ru.maximoff.apktool.SplashLightIcon}" drawable="settings" />
     <!-- clock -->
     <item component="ComponentInfo{com.google.android.deskclock/com.android.deskclock.DeskClock}" drawable="clock" />
     <item component="ComponentInfo{com.android.deskclock/com.android.deskclock.DeskClock}" drawable="clock" />
     <!-- calculator -->
     <item component="ComponentInfo{com.google.android.calculator/com.android.calculator2.Calculator}" drawable="calculator" />
     <item component="ComponentInfo{com.android.calculator2/com.android.calculator2.Calculator}" drawable="calculator" />
+    <item component="ComponentInfo{com.google.android.apps.docs.editors.sheets/com.google.android.apps.docs.app.NewMainProxyActivity}" drawable="calculator" />
+    <item component="ComponentInfo{com.microsoft.office.excel/com.microsoft.office.apphost.LaunchActivity}" drawable="calculator" />
+    <item component="ComponentInfo{advanced.scientific.calculator.calc991.plus/advanced.scientific.calculator.calc991.plus.main.GlobalClustererRowShapeEmphasizerActivity}" drawable="calculator" />
     <!-- calendar -->
     <item component="ComponentInfo{com.google.android.calendar/com.android.calendar.AllInOneCalendarActivity}" drawable="calendar" />
     <item component="ComponentInfo{com.google.android.calendar/com.google.android.calendar.AllInOneCalendarActivity}" drawable="calendar" />
+    <item component="ComponentInfo{com.google.android.calendar/com.android.calendar.AllInOneActivity}" drawable="calendar" />
     <!-- files -->
     <item component="ComponentInfo{com.google.android.apps.nbu.files/com.google.android.apps.nbu.files.home.HomeActivity}" drawable="files" />
     <item component="ComponentInfo{com.google.android.documentsui/com.android.documentsui.LauncherActivity}" drawable="files" />
     <item component="ComponentInfo{com.android.documentsui/com.android.documentsui.LauncherActivity}" drawable="files" />
+    <item component="ComponentInfo{com.alphainventor.filemanager/com.alphainventor.filemanager.activity.MainActivity}" drawable="files" />
     <!-- mail -->
     <item component="ComponentInfo{com.google.android.gm/com.google.android.gm.ConversationListActivityGmail}" drawable="mail" />
     <item component="ComponentInfo{com.microsoft.office.outlook/com.microsoft.office.outlook.MainActivity}" drawable="mail" />
@@ -71,14 +83,23 @@
     <!-- maps -->
     <item component="ComponentInfo{com.google.android.apps.maps/com.google.android.maps.MapsActivity}" drawable="maps" />
     <item component="ComponentInfo{com.waze/com.waze.FreeMapAppActivity}" drawable="maps" />
+    <item component="ComponentInfo{com.google.android.apps.adm/com.google.android.apps.adm.activities.MainActivity}" drawable="maps" />
     <!-- video -->
     <item component="ComponentInfo{com.google.android.youtube/com.google.android.youtube.app.honeycomb.Shell$HomeActivity}" drawable="video" />
     <item component="ComponentInfo{com.google.android.youtube/com.google.android.apps.youtube.app.watchwhile.WatchWhileActivity}" drawable="video" />
     <item component="ComponentInfo{app.revanced.android.youtube/com.google.android.youtube.app.honeycomb.Shell$HomeActivity}" drawable="video" />
+    <item component="ComponentInfo{com.google.android.videos/com.google.android.videos.GoogleTvEntryPoint}" drawable="video" />
+    <item component="ComponentInfo{com.apple.atve.androidtv.appletv/com.apple.android.tv.MainActivity}" drawable="video" />
+    <item component="ComponentInfo{com.creepsmile.dotplayer/com.creepsmile.dotplayer.MainActivity}" drawable="video" />
+    <item component="ComponentInfo{com.imdb.mobile/com.imdb.mobile.HomeActivity}" drawable="video" />
+    <item component="ComponentInfo{co.queue.app/co.queue.app.feature.splash.SplashActivity}" drawable="video" />
+    <item component="ComponentInfo{com.shadeed.lydexpro/com.rtx.smar4.UI.SplashRTX}" drawable="video" />
     <!-- music_yt -->
     <item component="ComponentInfo{com.google.android.apps.youtube.music/com.google.android.apps.youtube.music.activities.MusicActivity}" drawable="music_yt" />
     <!-- store -->
     <item component="ComponentInfo{com.android.vending/com.android.vending.AssetBrowserActivity}" drawable="store" />
+    <item component="ComponentInfo{com.huawei.appmarket/com.huawei.appmarket.MainActivity}" drawable="store" />
+    <item component="ComponentInfo{zed.rainxch.githubstore/zed.rainxch.githubstore.MainActivity}" drawable="store" />
     <!-- whatsapp -->
     <item component="ComponentInfo{com.whatsapp/com.whatsapp.home.ui.HomeActivity}" drawable="whatsapp" />
     <item component="ComponentInfo{com.whatsapp/com.whatsapp.Main}" drawable="whatsapp" />
@@ -87,9 +108,13 @@
     <!-- telegram -->
     <item component="ComponentInfo{org.telegram.messenger/org.telegram.ui.LaunchActivity}" drawable="telegram" />
     <item component="ComponentInfo{org.telegram.messenger.web/org.telegram.ui.LaunchActivity}" drawable="telegram" />
+    <item component="ComponentInfo{org.telegram.messenger.web/org.telegram.messenger.DefaultIcon}" drawable="telegram" />
+    <item component="ComponentInfo{org.telegram.messenger/org.telegram.messenger.DefaultIcon}" drawable="telegram" />
     <!-- instagram -->
     <item component="ComponentInfo{com.instagram.android/com.instagram.mainactivity.LauncherActivity}" drawable="instagram" />
     <item component="ComponentInfo{com.instagram.android/com.instagram.mainactivity.InstagramMainActivity}" drawable="instagram" />
+    <item component="ComponentInfo{com.instagram.android/com.instagram.android.activity.MainTabActivity}" drawable="instagram" />
+    <item component="ComponentInfo{com.instaprime.android/com.instagram.android.activity.MainTabActivity}" drawable="instagram" />
     <!-- facebook -->
     <item component="ComponentInfo{com.facebook.katana/com.facebook.katana.LoginActivity}" drawable="facebook" />
     <item component="ComponentInfo{com.facebook.katana/com.facebook.katana.activity.FbMainTabActivity}" drawable="facebook" />
@@ -99,8 +124,12 @@
     <item component="ComponentInfo{com.discord/com.discord.main.MainDefault}" drawable="chat" />
     <item component="ComponentInfo{com.discord/com.discord.app.AppActivity$Main}" drawable="chat" />
     <item component="ComponentInfo{com.google.android.apps.dynamite/com.google.android.apps.dynamite.startup.StartUpActivity}" drawable="chat" />
+    <item component="ComponentInfo{im.thebot.messenger/im.thebot.SplashAliasUae}" drawable="chat" />
+    <item component="ComponentInfo{com.is.core.app/com.app.comera.ui.splash.SplashActivity}" drawable="chat" />
+    <item component="ComponentInfo{com.nglreactnative/com.nglreactnative.MainActivity}" drawable="chat" />
     <!-- x -->
     <item component="ComponentInfo{com.twitter.android/com.twitter.android.StartActivity}" drawable="x" />
+    <item component="ComponentInfo{com.twitter.android/com.x.android.main.MainActivity}" drawable="x" />
     <!-- snapchat -->
     <item component="ComponentInfo{com.snapchat.android/com.snap.mushroom.MainActivity}" drawable="snapchat" />
     <!-- netflix -->
@@ -113,6 +142,7 @@
     <item component="ComponentInfo{com.strava/com.strava.view.splash.SplashActivity}" drawable="strava" />
     <!-- linkedin -->
     <item component="ComponentInfo{com.linkedin.android/com.linkedin.android.authenticator.LaunchActivity}" drawable="linkedin" />
+    <item component="ComponentInfo{com.linkedin.android/com.linkedin.android.authenticator.LaunchActivityDefault}" drawable="linkedin" />
     <!-- meet -->
     <item component="ComponentInfo{com.google.android.apps.tachyon/com.google.android.apps.tachyon.MainActivity}" drawable="meet" />
     <item component="ComponentInfo{us.zoom.videomeetings/com.zipow.videobox.LauncherActivity}" drawable="meet" />
@@ -121,18 +151,29 @@
     <item component="ComponentInfo{com.google.android.apps.docs/com.google.android.apps.docs.app.NewMainProxyActivity}" drawable="drive" />
     <item component="ComponentInfo{com.microsoft.skydrive/com.microsoft.skydrive.MainActivity}" drawable="drive" />
     <item component="ComponentInfo{com.dropbox.android/com.dropbox.android.activity.DropboxBrowser}" drawable="drive" />
+    <item component="ComponentInfo{com.dubox.drive/com.dubox.drive.ui.Logo0LauncherActivity}" drawable="drive" />
+    <item component="ComponentInfo{com.google.android.apps.subscriptions.red/com.google.android.apps.subscriptions.red.LauncherActivity}" drawable="drive" />
+    <item component="ComponentInfo{org.chromium.webapk.a230d3693f964f17d_v2/org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity}" drawable="drive" />
     <!-- scroll -->
     <item component="ComponentInfo{com.adobe.reader/com.adobe.reader.AdobeReader}" drawable="scroll" />
     <item component="ComponentInfo{com.google.android.apps.docs.editors.docs/com.google.android.apps.docs.editors.homescreen.HomescreenActivity}" drawable="scroll" />
     <item component="ComponentInfo{com.microsoft.office.officehubrow/com.microsoft.office.officesuite.OfficeSuiteActivity}" drawable="scroll" />
     <item component="ComponentInfo{com.microsoft.office.word/com.microsoft.office.apphost.LaunchActivity}" drawable="scroll" />
+    <item component="ComponentInfo{com.google.android.apps.books/com.google.android.apps.books.app.BooksActivity}" drawable="scroll" />
+    <item component="ComponentInfo{com.goodreads/com.goodreads.kindle.ui.activity.RoutingActivity}" drawable="scroll" />
+    <item component="ComponentInfo{com.bilingify.readest/com.bilingify.readest.MainActivity}" drawable="scroll" />
+    <item component="ComponentInfo{com.alamiyaalhoura.diwan/com.alamiyaalhoura.diwan.NativeSplashActivity}" drawable="scroll" />
+    <item component="ComponentInfo{com.github.android/com.github.android.main.MainActivity}" drawable="scroll" />
+    <item component="ComponentInfo{com.microsoft.office.powerpoint/com.microsoft.office.apphost.LaunchActivity}" drawable="scroll" />
     <!-- notes -->
     <item component="ComponentInfo{com.google.android.keep/com.google.android.keep.activities.BrowseActivity}" drawable="notes" />
     <item component="ComponentInfo{com.nothing.notes/com.nothing.notes.MainActivity}" drawable="notes" />
     <item component="ComponentInfo{com.microsoft.office.onenote/com.microsoft.office.onenote.ui.ONMSplashActivity}" drawable="notes" />
+    <item component="ComponentInfo{com.google.android.apps.tasks/com.google.android.apps.tasks.ui.TaskListsActivity}" drawable="notes" />
     <!-- weather -->
     <item component="ComponentInfo{com.nothing.weather/com.nothing.weather.MainActivity}" drawable="weather" />
     <item component="ComponentInfo{com.google.android.apps.weather/com.google.android.apps.weather.home.HomeActivity}" drawable="weather" />
+    <item component="ComponentInfo{com.nothing.weather/com.nothing.weather.ui.main.MainActivity}" drawable="weather" />
     <!-- recorder -->
     <item component="ComponentInfo{com.nothing.soundrecorder/com.nothing.soundrecorder.MainActivity}" drawable="recorder" />
     <item component="ComponentInfo{com.nothing.recorder/com.nothing.recorder.MainActivity}" drawable="recorder" />
@@ -140,6 +181,11 @@
     <!-- nothing -->
     <item component="ComponentInfo{com.nothing.ntessentialspace/com.nothing.ntessentialspace.MainActivity}" drawable="nothing" />
     <item component="ComponentInfo{com.nothing.launcher/com.nothing.launcher.settings.LauncherSettingsActivity}" drawable="nothing" />
+    <item component="ComponentInfo{com.nothing.essentialapps/com.nothing.essentialapps.MainActivity}" drawable="nothing" />
+    <item component="ComponentInfo{com.nothing.glyph/com.nothing.glyph.MainActivity}" drawable="nothing" />
+    <item component="ComponentInfo{com.nothing.glyph.composer/com.nothing.glyph.composer.ui.MainActivity}" drawable="nothing" />
+    <item component="ComponentInfo{com.nothing.rotom/com.nothing.rotom.MainActivity}" drawable="nothing" />
+    <item component="ComponentInfo{org.chromium.webapk.a623a2ec7e8630efc_v2/org.chromium.webapk.shell_apk.h2o.H2OOpaqueMainActivity}" drawable="nothing" />
     <!-- earbuds -->
     <item component="ComponentInfo{com.nothing.smartcenter/com.nothing.smartcenter.MainActivity}" drawable="earbuds" />
     <item component="ComponentInfo{com.nothing.ear.app/com.nothing.ear.MainActivity}" drawable="earbuds" />
@@ -148,6 +194,11 @@
     <item component="ComponentInfo{com.nothing.cmf.watch/com.nothing.cmf.watch.ui.SplashActivity}" drawable="watch" />
     <!-- wallet -->
     <item component="ComponentInfo{com.google.android.apps.walletnfcrel/com.google.commerce.tapandpay.android.wallet.WalletActivity}" drawable="wallet" />
+    <item component="ComponentInfo{app.alansari/app.alansari.SplashActivity}" drawable="wallet" />
+    <item component="ComponentInfo{co.tamara.user/co.tamara.user.DEFAULT}" drawable="wallet" />
+    <item component="ComponentInfo{com.etisalat.ewallet/com.etisalat.ewallet.ui.splash.SplashActivity}" drawable="wallet" />
+    <item component="ComponentInfo{com.taptapsend/com.taptapsend.MainActivity}" drawable="wallet" />
+    <item component="ComponentInfo{com.axismarkets.thndr/com.axismarkets.thndr.MainActivity}" drawable="wallet" />
     <!-- translate -->
     <item component="ComponentInfo{com.google.android.apps.translate/com.google.android.apps.translate.TranslateActivity}" drawable="translate" />
     <!-- chariot -->
@@ -155,18 +206,30 @@
     <item component="ComponentInfo{com.careem.acma/com.careem.superapp.feature.launcher.LauncherActivity}" drawable="chariot" />
     <item component="ComponentInfo{com.ubercab/com.ubercab.presidio.app.core.root.RootActivity}" drawable="chariot" />
     <item component="ComponentInfo{com.ubercab/com.ubercab.UberActivity}" drawable="chariot" />
+    <item component="ComponentInfo{ae.gov.adnoc/ae.gov.adnoc.ui.onboarding.splash.view.SplashActivity}" drawable="chariot" />
+    <item component="ComponentInfo{com.salik.smartsalik/com.salik.ui.main.MainActivity}" drawable="chariot" />
+    <item component="ComponentInfo{parkin.ae.dev/parkin.ae.feature_launcher.LauncherActivity}" drawable="chariot" />
     <!-- food -->
     <item component="ComponentInfo{com.talabat/com.talabat.splash.presentation.ui.SplashActivity}" drawable="food" />
     <item component="ComponentInfo{com.talabat/com.talabat.SplashActivity}" drawable="food" />
     <item component="ComponentInfo{com.deliveroo.orderapp/com.deliveroo.orderapp.splash.ui.SplashActivity}" drawable="food" />
     <item component="ComponentInfo{com.noon.buyerapp/com.noon.buyerapp.MainActivity}" drawable="food" />
+    <item component="ComponentInfo{com.talabat/com.talabat.MainActivityUae}" drawable="food" />
+    <item component="ComponentInfo{com.a5dr.app/com.a5dr.app.MainActivity}" drawable="food" />
     <!-- bag -->
     <item component="ComponentInfo{com.amazon.mShop.android.shopping/com.amazon.mShop.home.HomeActivity}" drawable="bag" />
     <item component="ComponentInfo{com.amazon.mShop.android.shopping/com.amazon.mShop.splashscreen.StartupActivity}" drawable="bag" />
     <item component="ComponentInfo{com.alibaba.aliexpresshd/com.alibaba.aliexpresshd.home.ui.MainActivity}" drawable="bag" />
+    <item component="ComponentInfo{com.alibaba.aliexpresshd/com.aliexpress.app.FirstActivity}" drawable="bag" />
+    <item component="ComponentInfo{com.namshi.android/com.namshi.android.MainActivity}" drawable="bag" />
+    <item component="ComponentInfo{com.einnovation.temu/com.baogong.splash.activity.MainFrameActivity}" drawable="bag" />
+    <item component="ComponentInfo{com.zzkko/com.shein.welcome.WelcomeActivity}" drawable="bag" />
     <!-- fitness -->
     <item component="ComponentInfo{com.google.android.apps.fitness/com.google.android.apps.fitness.welcome.WelcomeActivity}" drawable="fitness" />
     <item component="ComponentInfo{com.google.android.apps.healthdata/com.google.android.apps.healthdata.home.HomeActivity}" drawable="fitness" />
+    <item component="ComponentInfo{com.fitbit.FitbitMobile/com.fitbit.HealthBrandedAlias}" drawable="fitness" />
+    <item component="ComponentInfo{ae.damanhealth.daman/ae.damanhealth.daman.MainActivity}" drawable="fitness" />
+    <item component="ComponentInfo{com.doh.sahatna/com.doh.sahatna.SplashActivity}" drawable="fitness" />
     <!-- dock -->
     <item component="ComponentInfo{com.midotheeng.dock/com.midotheeng.dock.MainActivity}" drawable="dock" />
     <!-- relay -->
@@ -185,12 +248,22 @@
     <item component="ComponentInfo{com.midotheeng.panel/com.midotheeng.panel.Icon_teal}" drawable="panel" />
     <item component="ComponentInfo{com.midotheeng.panel/com.midotheeng.panel.Icon_gold}" drawable="panel" />
     <item component="ComponentInfo{com.midotheeng.panel/com.midotheeng.panel.MainActivity}" drawable="panel" />
+    <item component="ComponentInfo{com.midotheeng.panel2/com.midotheeng.panel.Icon_ink}" drawable="panel" />
+    <item component="ComponentInfo{com.midotheeng.panel2/com.midotheeng.panel.Icon_ember}" drawable="panel" />
+    <item component="ComponentInfo{com.midotheeng.panel2/com.midotheeng.panel.Icon_green}" drawable="panel" />
+    <item component="ComponentInfo{com.midotheeng.panel2/com.midotheeng.panel.Icon_blue}" drawable="panel" />
+    <item component="ComponentInfo{com.midotheeng.panel2/com.midotheeng.panel.Icon_purple}" drawable="panel" />
+    <item component="ComponentInfo{com.midotheeng.panel2/com.midotheeng.panel.Icon_pink}" drawable="panel" />
+    <item component="ComponentInfo{com.midotheeng.panel2/com.midotheeng.panel.Icon_teal}" drawable="panel" />
+    <item component="ComponentInfo{com.midotheeng.panel2/com.midotheeng.panel.Icon_gold}" drawable="panel" />
+    <item component="ComponentInfo{com.midotheeng.panel2/com.midotheeng.panel.MainActivity}" drawable="panel" />
     <!-- tempo -->
     <item component="ComponentInfo{com.midotheeng.tempo/com.midotheeng.tempo.MainActivity}" drawable="tempo" />
     <!-- platen -->
     <item component="ComponentInfo{com.platen.app/com.platen.app.MainActivity}" drawable="platen" />
     <!-- snag -->
     <item component="ComponentInfo{com.midotheeng.snag/com.midotheeng.snag.MainActivity}" drawable="snag" />
+    <item component="ComponentInfo{com.maheshtechnicals.sealplus/com.junkfood.seal.MainActivity}" drawable="snag" />
     <!-- pace -->
     <item component="ComponentInfo{com.midotheeng.pace/com.midotheeng.pace.MainActivity}" drawable="pace" />
     <!-- sheet -->
@@ -205,10 +278,85 @@
     <item component="ComponentInfo{app.whitepage.print/app.whitepage.MainActivity}" drawable="whitepage" />
     <!-- rays -->
     <item component="ComponentInfo{com.midotheeng.rays/com.midotheeng.rays.MainActivity}" drawable="rays" />
+    <item component="ComponentInfo{com.microsoft.appmanager/com.microsoft.appmanager.StartUpCoreActivity}" drawable="rays" />
     <!-- tint -->
+    <item component="ComponentInfo{app.tint.filters/app.tint.MainActivity}" drawable="tint" />
     <!-- shelf -->
     <item component="ComponentInfo{com.shelf.reader/com.shelf.reader.MainActivity}" drawable="shelf" />
     <!-- printdrop -->
     <item component="ComponentInfo{com.printdrop.app/com.printdrop.app.MainActivity}" drawable="printdrop" />
     <!-- ankh -->
+    <!-- music -->
+    <item component="ComponentInfo{code.name.monkey.retromusic/code.name.monkey.retromusic.activities.MainActivity}" drawable="music" />
+    <item component="ComponentInfo{com.piyush.music/com.piyush.music.activities.main.MainActivity}" drawable="music" />
+    <item component="ComponentInfo{com.soundcloud.android/com.soundcloud.android.launcher.LauncherActivity}" drawable="music" />
+    <!-- lotus -->
+    <item component="ComponentInfo{com.pinterest/com.pinterest.activity.PinterestActivity}" drawable="lotus" />
+    <item component="ComponentInfo{net.zedge.android/net.zedge.android.MainDefault}" drawable="lotus" />
+    <!-- games -->
+    <item component="ComponentInfo{com.google.android.play.games/com.google.android.gms.games.ui.destination.main.MainActivity}" drawable="games" />
+    <item component="ComponentInfo{com.activision.callofduty.shooter/com.tencent.tmgp.cod.CODMPrivatePermissionActivity}" drawable="games" />
+    <item component="ComponentInfo{com.ea.gp.fifamobile/com.ea.gp.fifamobile.FifaMainActivity}" drawable="games" />
+    <item component="ComponentInfo{com.supercell.clashroyale/com.supercell.titan.GameApp}" drawable="games" />
+    <item component="ComponentInfo{com.run.tower.defense/com.unity3d.player.MyMainPlayerActivity}" drawable="games" />
+    <item component="ComponentInfo{com.nebula.blockbloom/com.unity3d.player.UnityPlayerActivity}" drawable="games" />
+    <item component="ComponentInfo{com.nintendo.znca/com.nintendo.coral.ui.boot.BootActivity}" drawable="games" />
+    <item component="ComponentInfo{com.lotuschess.app/com.lotuschess.app.MainActivity}" drawable="games" />
+    <item component="ComponentInfo{org.lichess.mobileV2/org.lichess.mobileV2.MainActivity}" drawable="games" />
+    <item component="ComponentInfo{com.pl.premierleague/com.pulselive.premierleague25.main.MainActivity}" drawable="games" />
+    <!-- government -->
+    <item component="ComponentInfo{abudhabi.tamm.live/ae.government.tamm.UAEFlagIcon}" drawable="government" />
+    <item component="ComponentInfo{com.uaemoi.smartservices/com.uaemoi.app.SplashActivity}" drawable="government" />
+    <item component="ComponentInfo{com.echannels.moismartservices/com.echannels.moismartservices.MainActivityNationalDay}" drawable="government" />
+    <!-- identity -->
+    <item component="ComponentInfo{ae.uaepass.mainapp/ae.uaepass.mainapp.core.platform.main.MainActivity}" drawable="identity" />
+    <!-- bank -->
+    <item component="ComponentInfo{com.adcb.nexgen/com.adcb.bank.MainActivity}" drawable="bank" />
+    <item component="ComponentInfo{com.adib.mobile/com.adib.mobile.launcher.UAEFlagLauncher}" drawable="bank" />
+    <item component="ComponentInfo{com.emiratesnbd.android/com.emiratesnbd.mobile.ui.login.activity.LoginActivityDefaultAlias}" drawable="bank" />
+    <item component="ComponentInfo{com.fab.personalbanking/com.fab.personalbanking.SplashActivity}" drawable="bank" />
+    <item component="ComponentInfo{com.vipera.ts.starter.MashreqAE/com.mashreqmobileapp.SplashActivity}" drawable="bank" />
+    <!-- home -->
+    <item component="ComponentInfo{com.google.android.apps.chromecast.app/com.google.android.apps.chromecast.app.DiscoveryActivity}" drawable="home" />
+    <item component="ComponentInfo{com.huawei.smarthome/com.huawei.smarthome.login.LauncherActivity}" drawable="home" />
+    <!-- hotel -->
+    <item component="ComponentInfo{com.agoda.mobile.consumer/com.agoda.mobile.consumer.screens.splash.AppLauncherActivity}" drawable="hotel" />
+    <item component="ComponentInfo{com.booking/com.booking.startup.HomeActivity}" drawable="hotel" />
+    <item component="ComponentInfo{com.dayuse_hotels.dayuseus/com.dayuse_hotels.dayuseus.MainActivity}" drawable="hotel" />
+    <!-- flights -->
+    <item component="ComponentInfo{com.wego.android/com.wego.android.homebase.features.homescreen.HomeScreenBaseActivity}" drawable="flights" />
+    <item component="ComponentInfo{net.skyscanner.android.main/net.skyscanner.shell.ui.activity.SplashActivity}" drawable="flights" />
+    <!-- telecom -->
+    <item component="ComponentInfo{com.Etisalat.ETIDA/com.etisalat.etida.composerevamp.splash.presentation.SplashActivity}" drawable="telecom" />
+    <item component="ComponentInfo{com.virginmobile.uae/com.virginmobile.uae.ui.intro.IntroActivity}" drawable="telecom" />
+    <!-- owl -->
+    <item component="ComponentInfo{com.duolingo/com.duolingo.app.LoginActivity}" drawable="owl" />
+    <!-- gym -->
+    <item component="ComponentInfo{com.lyfta/com.lyfta.MainActivity}" drawable="gym" />
+    <!-- iconpack -->
+    <item component="ComponentInfo{app.iconpack.yume/app.iconpack.yume.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{com.blackline.iconpack/com.blackline.iconpack.activities.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{com.donnnno.arcticons/com.donnnno.arcticons.activities.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{com.donnnno.arcticons.light/com.donnnno.arcticons.activities.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{com.flawedkoncepts.kendi/com.flawedkoncepts.kendi.activities.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{com.froxot.cuscon/com.froxot.cuscon.activities.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{com.jndapp.lux.free.iconpack/com.jndapp.lux.free.iconpack.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{com.jndapp.minimal.widgets/com.jndapp.minimal.widgets.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{com.jndapp.nothing.widgets.pack/com.jndapp.nothing.widgets.pack.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{com.maxpatchs.freehepta/com.maxpatchs.freehepta.activities.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{com.one4studio.iconpack.mallow/com.one4studio.iconpack.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{com.simplified.gradient/com.simplified.gradient.activities.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{com.simplified.reborn/com.simplified.reborn.activities.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{com.softfabric.iconpack/com.softfabric.iconpack.activity.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{com.whicons.iconpack/com.whicons.iconpack.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{ddt.destroyer.icon.pack/dev.ddt.dashboard.engine.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{ddt.free.icon.packs/dev.ddt.dashboard.engine.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{dev.narikdesign.glyph/dev.narikdesign.glyph.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{dev.narikdesign.nothingadaptive/dev.narikdesign.nothingadaptive.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{free.pastel.icons.ddt/dev.ddt.dashboard.engine.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{one4studio.pixelperfect.iconpack.alineyellow/com.one4studio.iconpack.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{osmanonurkoc.lavien.lines.monet/osmanonurkoc.lavien.lines.monet.activities.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{unicorn.icons.theme.ddt/dev.ddt.dashboard.engine.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{vintage.icon.pack.ddt/dev.ddt.dashboard.engine.MainActivity}" drawable="iconpack" />
+    <item component="ComponentInfo{website.leifs.delta/website.leifs.delta.activities.MainActivity}" drawable="iconpack" />
 </resources>
