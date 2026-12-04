@@ -30,7 +30,7 @@ open(f"{P}/app/src/main/assets/appfilter.xml", "w").write(af)
 
 d = ['<?xml version="1.0" encoding="utf-8"?>', "<resources>", "    <version>1</version>"]
 for title, names in CATEGORIES:
-    d.append(f'    <category title="{title}" />')
+    d.append(f'    <category title="{escape(title)}" />')
     d += [f'    <item drawable="{n}" />' for n in names]
 d.append("</resources>")
 dx = "\n".join(d) + "\n"

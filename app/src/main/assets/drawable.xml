@@ -36,7 +36,7 @@
     <item drawable="wallet" />
     <item drawable="meet" />
     <item drawable="fitness" />
-    <category title="Social & media" />
+    <category title="Social &amp; media" />
     <item drawable="whatsapp" />
     <item drawable="telegram" />
     <item drawable="instagram" />
