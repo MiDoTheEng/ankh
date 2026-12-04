@@ -28,22 +28,23 @@ final class IconStyler {
     /** Sign (may be null) + the app's own logo in enamel, with one shared rim and shadow. */
     static Bitmap build(Bitmap sign, Drawable original, int S) {
         Bitmap mark = trim(enamel(original, S));
-        Bitmap work = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);
-        Canvas c = new Canvas(work);
         Paint p = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
-        if (sign != null) {
-            Bitmap s = trim(sign);
-            // the sign leads; the app's own logo is a small companion in the lower corner
-            drawFit(c, s, new Rect(0, 0, (int) (S * 0.84f), (int) (S * 0.84f)), p);
-            Rect mr = fitRect(mark, new Rect((int) (S * 0.61f), (int) (S * 0.61f), (int) (S * 0.99f), (int) (S * 0.99f)));
-            // dark separation so the logo sits clearly on top of the sign
-            Bitmap halo = solid(dilate(scaled(mark, mr.width(), mr.height()), 3), INK);
-            c.drawBitmap(halo, mr.left - 3, mr.top - 3, p);
-            c.drawBitmap(mark, null, mr, p);
-        } else {
-            drawFit(c, mark, new Rect((int) (S * 0.07f), (int) (S * 0.07f), (int) (S * 0.93f), (int) (S * 0.93f)), p);
+        if (sign == null) {
+            Bitmap work = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);
+            drawFit(new Canvas(work), mark, new Rect((int) (S * 0.07f), (int) (S * 0.07f), (int) (S * 0.93f), (int) (S * 0.93f)), p);
+            return finish(work, false);
         }
-        return finish(work);
+        // the sign leads (with its dark rim); the app's own logo is a small companion in the
+        // lower corner with only a soft shadow, no outline
+        Bitmap signLayer = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);
+        drawFit(new Canvas(signLayer), trim(sign), new Rect(0, 0, (int) (S * 0.84f), (int) (S * 0.84f)), p);
+        Bitmap out = finish(signLayer, true);
+
+        Bitmap markLayer = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);
+        Rect mr = fitRect(mark, new Rect((int) (S * 0.61f), (int) (S * 0.61f), (int) (S * 0.99f), (int) (S * 0.99f)));
+        new Canvas(markLayer).drawBitmap(mark, null, mr, p);
+        new Canvas(out).drawBitmap(finish(markLayer, false), 0, 0, p);
+        return out;
     }
 
     // ------------------------------------------------------------------ enamel
@@ -301,7 +302,7 @@ final class IconStyler {
     }
 
     /** One dark rim and one soft shadow around the whole group. */
-    private static Bitmap finish(Bitmap work) {
+    private static Bitmap finish(Bitmap work, boolean withRim) {
         int S = work.getWidth();
         int[] px = new int[S * S];
         work.getPixels(px, 0, S, 0, 0, S, S);
@@ -322,7 +323,7 @@ final class IconStyler {
                 int sy = y - off;
                 int sa = sy >= 0 ? (int) (blur[sy * S + x] * 0.45f) : 0;
                 int base = sa << 24;                                   // shadow
-                if (rim[i] > 0) base = over(0xFF000000 | (INK & 0xFFFFFF), base, rim[i]);
+                if (withRim && rim[i] > 0) base = over(0xFF000000 | (INK & 0xFFFFFF), base, rim[i]);
                 out[i] = over(px[i], base, Color.alpha(px[i]));
             }
         Bitmap o = Bitmap.createBitmap(S, S, Bitmap.Config.ARGB_8888);

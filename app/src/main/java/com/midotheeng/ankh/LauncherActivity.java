@@ -1181,7 +1181,16 @@ public class LauncherActivity extends Activity {
         edgeRight.setVisibility(View.VISIBLE);
         v.startDragAndDrop(ClipData.newPlainText("ankh", info.entry), new View.DragShadowBuilder(v), info, 0);
         v.setAlpha(0.35f);
-        if (info.source.startsWith(FOLDER)) hideFolderNow();
+        if (info.source.startsWith(FOLDER)) {
+            View title = folderOverlay.findViewWithTag("title");
+            if (title instanceof EditText && openFolderId != null) {
+                saveFolderName(openFolderId, (EditText) title);
+                hideKeyboard(title);
+            }
+            openFolderId = null;
+            folderOverlay.animate().cancel();
+            folderOverlay.setVisibility(View.INVISIBLE);   // removed for real when the drag ends
+        }
     }
 
     private void onDragEnded() {
@@ -1189,6 +1198,10 @@ public class LauncherActivity extends Activity {
         dragging = false;
         if (dragOrigin != null) dragOrigin.setAlpha(1f);
         dragOrigin = null;
+        if (folderOverlay.getVisibility() == View.INVISIBLE) {
+            folderOverlay.setVisibility(View.GONE);
+            folderOverlay.removeAllViews();
+        }
         dropBar.setVisibility(View.GONE);
         edgeLeft.setVisibility(View.GONE);
         edgeRight.setVisibility(View.GONE);
@@ -1325,6 +1338,7 @@ public class LauncherActivity extends Activity {
     /** Drop an app on a home icon: make a folder, or add to the folder that's there. */
     private void mergeInto(int index, String target, DragInfo info) {
         if (target.equals(info.entry)) return;
+        if (isFolder(target) && info.source.equals(target)) return;   // dropped back on its own folder
         String id;
         if (isFolder(target)) {
             id = folderId(target);
