@@ -184,7 +184,7 @@ public class AodActivity extends Activity implements SensorEventListener {
         WindowManager.LayoutParams lp = getWindow().getAttributes();
         lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
         getWindow().setAttributes(lp);
-        if (p.getBoolean("lockscreen", true)) {
+        if (p.getBoolean("lockscreen", true) && LockService.phoneLocked(this)) {
             startActivity(new Intent(this, LockActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         }
         finish();

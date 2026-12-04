@@ -83,8 +83,14 @@ public class LockService extends AccessibilityService {
         return super.onUnbind(intent);
     }
 
+    static boolean phoneLocked(Context c) {
+        android.app.KeyguardManager km = (android.app.KeyguardManager) c.getSystemService(KEYGUARD_SERVICE);
+        return km != null && km.isKeyguardLocked();
+    }
+
     private void showLockScreen() {
         if (!getSharedPreferences("launcher", MODE_PRIVATE).getBoolean("lockscreen", true)) return;
+        if (!phoneLocked(this)) return;            // already unlocked (fingerprint was faster)
         AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
         if (am != null && (am.getMode() == AudioManager.MODE_IN_CALL
                 || am.getMode() == AudioManager.MODE_IN_COMMUNICATION)) return;   // not during calls

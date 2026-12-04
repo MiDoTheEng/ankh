@@ -229,6 +229,16 @@ public class LockActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        // fingerprint/face may have unlocked the phone before this screen appeared
+        if (!LockService.phoneLocked(this)) { finish(); return; }
+        getWindow().getDecorView().postDelayed(() -> {
+            if (!isFinishing() && !LockService.phoneLocked(this)) finish();
+        }, 400);
+    }
+
+    @Override
     public void onBackPressed() { /* a lock screen doesn't go "back" */ }
 
     @Override
