@@ -33,6 +33,11 @@ import java.util.Map;
  */
 public class LockActivity extends Activity {
 
+    /** Unlocked another way (fingerprint, face): get out of the way. */
+    private final android.content.BroadcastReceiver unlocked = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context c, android.content.Intent i) { finish(); }
+    };
+
     private static final int GOLD = 0xFFE9C46A;
     private static final int CREAM = 0xFFF6ECD4;
 
@@ -132,6 +137,7 @@ public class LockActivity extends Activity {
 
         root.addView(col, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
+        registerReceiver(unlocked, new android.content.IntentFilter(android.content.Intent.ACTION_USER_PRESENT));
 
         gestures = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override public boolean onDown(MotionEvent e) { return true; }
@@ -224,6 +230,12 @@ public class LockActivity extends Activity {
 
     @Override
     public void onBackPressed() { /* a lock screen doesn't go "back" */ }
+
+    @Override
+    protected void onDestroy() {
+        try { unregisterReceiver(unlocked); } catch (Exception ignored) { }
+        super.onDestroy();
+    }
 
     @Override
     public void finish() {

@@ -82,11 +82,24 @@
             android:screenOrientation="portrait"
             android:theme="@style/Theme.Ankh.Home" />
 
+        <!-- Themed always-on display -->
+        <activity
+            android:name=".AodActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:launchMode="singleInstance"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:screenOrientation="portrait"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+
         <!-- Double-tap the home screen to lock the phone -->
         <service
             android:name=".LockService"
             android:exported="false"
-            android:label="Ankh: lock screen &amp; double-tap to lock"
+            android:label="Ankh: lock screen, AOD &amp; double-tap to lock"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />

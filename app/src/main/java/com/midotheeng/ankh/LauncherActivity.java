@@ -593,6 +593,25 @@ public class LauncherActivity extends Activity {
         }
     }
 
+    private void chooseAod(View anchor) {
+        String cur = prefs.getString("aod", "off");
+        PopupMenu m = new PopupMenu(this, anchor, Gravity.CENTER);
+        m.getMenu().add(("off".equals(cur) ? "✓ " : "") + "Off");
+        m.getMenu().add(("10".equals(cur) ? "✓ " : "") + "For 10 minutes after the screen goes off");
+        m.getMenu().add(("always".equals(cur) ? "✓ " : "") + "Always (until pocket or power button)");
+        m.setOnMenuItemClickListener(it -> {
+            String t = String.valueOf(it.getTitle()).replace("✓ ", "");
+            String mode = t.startsWith("Off") ? "off" : t.startsWith("For 10") ? "10" : "always";
+            prefs.edit().putString("aod", mode).apply();
+            if (!"off".equals(mode) && !LockService.isRunning()) {
+                toast("Turn on \"Ankh: lock screen, AOD & double-tap to lock\"");
+                openIntent(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+            } else toast("off".equals(mode) ? "Always-on display off" : "Always-on display on");
+            return true;
+        });
+        m.show();
+    }
+
     private void chooseStyle(View anchor) {
         PopupMenu m = new PopupMenu(this, anchor, Gravity.CENTER);
         m.getMenu().add("Ancient Egypt");
@@ -1804,6 +1823,7 @@ public class LauncherActivity extends Activity {
         if (!BadgeService.isEnabled(this)) m.getMenu().add("Show notification counts");
         boolean lockOn = prefs.getBoolean("lockscreen", true) && LockService.isRunning();
         m.getMenu().add(lockOn ? "Turn off Ankh lock screen" : "Turn on Ankh lock screen");
+        m.getMenu().add("Always-on display…");
         m.getMenu().add("Icon gallery");
         m.getMenu().add("Choose home app");
         m.setOnMenuItemClickListener(it -> {
@@ -1816,6 +1836,7 @@ public class LauncherActivity extends Activity {
                     break;
                 case "Icon gallery": openIntent(new Intent(this, MainActivity.class)); break;
                 case "Choose home app": openIntent(new Intent(Settings.ACTION_HOME_SETTINGS)); break;
+                case "Always-on display…": chooseAod(v); break;
                 case "Turn off Ankh lock screen":
                     prefs.edit().putBoolean("lockscreen", false).apply();
                     toast("Ankh lock screen off");
