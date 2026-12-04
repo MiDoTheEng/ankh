@@ -110,8 +110,11 @@ def _gradient(c1, c2):
     m = Image.linear_gradient("L").resize((HI, HI))
     return Image.composite(bot, top, m)
 
-def render_icon(name, out_png, size=192):
-    layers = S[name]
+def paint(name):
+    """Painted sign at HI resolution, no rim/shadow."""
+    return _paint(S[name])[0]
+
+def _paint(layers):
     canvas = Image.new("RGBA", (HI, HI), (0, 0, 0, 0))
     full_sil = Image.new("L", (HI, HI), 0)
     line_all = Image.new("L", (HI, HI), 0)
@@ -126,6 +129,10 @@ def render_icon(name, out_png, size=192):
     ink = Image.new("RGBA", (HI, HI), K + (255,))
     canvas = Image.composite(ink, canvas, line_all)
     body = ImageChops.lighter(full_sil, line_all)
+    return canvas, body
+
+def render_icon(name, out_png, size=192):
+    canvas, body = _paint(S[name])
     # thin dark rim + soft drop shadow so it reads on any wallpaper
     rim = body.filter(ImageFilter.MaxFilter(9))
     shadow = rim.filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.45))

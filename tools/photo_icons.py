@@ -20,7 +20,6 @@ def build(res):
     for f in os.listdir(here):
         if f.endswith(".png"):
             photo_icon(os.path.join(here, f), os.path.join(res, "drawable-nodpi", f))
-    photo_icon(os.path.join(here, "tut.png"), os.path.join(res, "mipmap-xxxhdpi", "ic_launcher.png"), size=192)
 
 if __name__ == "__main__":
     build(sys.argv[1])
