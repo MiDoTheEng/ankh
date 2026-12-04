@@ -43,3 +43,6 @@ dx = "\n".join(d) + "\n"
 open(f"{RES}/xml/drawable.xml", "w").write(dx)
 open(f"{P}/app/src/main/assets/drawable.xml", "w").write(dx)
 print("icons:", len(G), "components:", sum(len(v) for v in M.values()))
+# Real photographs of the statues (Tutankhamun's mask, Nefertiti's bust) override the drawings
+import photo_icons
+photo_icons.build(RES)
