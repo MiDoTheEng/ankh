@@ -44,8 +44,7 @@ def build(res):
     d = os.path.join(res, "drawable-nodpi")
     for name in BADGE:
         build_one(name, os.path.join(d, name + ".png"))
-    # cartoon Tut, no symbol, as the app's own icon
-    build_one("tut", os.path.join(res, "mipmap-xxxhdpi", "ic_launcher.png"), with_symbol=False)
+
 
 if __name__ == "__main__":
     out = sys.argv[1]

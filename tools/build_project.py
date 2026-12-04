@@ -50,3 +50,6 @@ photo_icons.build(RES)
 # also the cartoon Tutankhamun app icon
 import fuse
 fuse.build(RES)
+# The app's own icon: real Tutankhamun mask on lapis (adaptive icon)
+import app_icon
+app_icon.build(RES)
