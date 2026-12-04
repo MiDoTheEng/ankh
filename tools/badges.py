@@ -65,12 +65,13 @@ P = {
  "dots": f("M6 6a1.8 1.8 0 1 0 .01 0ZM12 6a1.8 1.8 0 1 0 .01 0ZM18 6a1.8 1.8 0 1 0 .01 0ZM6 12a1.8 1.8 0 1 0 .01 0ZM12 12a1.8 1.8 0 1 0 .01 0ZM18 12a1.8 1.8 0 1 0 .01 0ZM6 18a1.8 1.8 0 1 0 .01 0ZM12 18a1.8 1.8 0 1 0 .01 0ZM18 18a1.8 1.8 0 1 0 .01 0Z"),
  "palette": s("M12 3a9 9 0 0 0 0 18c1.5 0 2-1 1.5-2-.6-1.2.2-2.5 1.6-2.5H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5z") + f("M7.5 11a1.4 1.4 0 1 0 .01 0ZM10 7a1.4 1.4 0 1 0 .01 0ZM15 7.5a1.4 1.4 0 1 0 .01 0Z"),
  "lens": s("M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5") + s("M12 8.5a3.5 3.5 0 1 0 .01 0Z"),
+ "chatdots": s("M12 3.5c-5 0-9 3.4-9 7.6 0 2.4 1.3 4.5 3.3 5.9L5.5 21l4.4-2.3c.7.1 1.4.2 2.1.2 5 0 9-3.4 9-7.6S17 3.5 12 3.5z") + f("M8 9.8a1.4 1.4 0 1 0 .01 0ZM12 9.8a1.4 1.4 0 1 0 .01 0ZM16 9.8a1.4 1.4 0 1 0 .01 0Z"),
  "download": s("M12 3v12M7 10l5 5 5-5M4 20h16"),
 }
 
 # icon -> pictogram (icons not listed get no badge: pharaoh portraits, gods, your own apps)
 BADGE = {
- "phone": "phone", "messages": "message", "whatsapp": "chat", "telegram": "send", "chat": "chat",
+ "phone": "phone", "messages": "message", "whatsapp": "chatdots", "telegram": "send", "chat": "chat",
  "eye": "camera", "gallery": "image", "nefertiti": "image", "lotus": "image", "instagram": "image",
  "tut": "person", "settings": "gear", "clock": "clock", "calendar": "calendar", "calculator": "calculator",
  "files": "folder", "drive": "cloud", "weather": "weather", "notes": "note", "recorder": "mic", "mic": "mic",

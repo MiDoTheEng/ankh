@@ -20,6 +20,7 @@ PAL = {
     "cream": ("#F7EED8", "#D2C29E"),
     "red": ("#C24A2E", "#8E2E1C"),
     "green": ("#46A673", "#256B47"),
+    "wagreen": ("#5BE58E", "#1FA855"),
 }
 
 def _raster(svg):
@@ -34,9 +35,11 @@ def _pict_svg(name, px, stroke_w, fill_mode):
         d, attrs = m.group(1), m.group(2)
         is_fill = 'fill="#FBEFD0"' in attrs
         if is_fill:
-            if fill_mode == "all":
+            if fill_mode == "fills":
+                out.append(f'<path d="{d}" fill="#000"/>')
+            elif fill_mode == "all":
                 out.append(f'<path d="{d}" fill="#000" stroke="#000" stroke-width="{stroke_w * 0.45:.2f}" stroke-linejoin="round"/>')
-        else:
+        elif fill_mode != "fills":
             out.append(f'<path d="{d}" fill="none" stroke="#000" stroke-width="{stroke_w:.2f}" stroke-linecap="round" stroke-linejoin="round"/>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{px}" height="{px}" viewBox="-1 -1 26 26">'
             f'<rect x="-1" y="-1" width="26" height="26" fill="#fff"/>{"".join(out)}</svg>')
@@ -54,6 +57,10 @@ def paint_pict(name, px, colour):
     unit = px / 26.0
     dist = ndimage.distance_transform_edt(solid)
     inner = thin & (dist > 1.25 * unit)
+    # small filled marks drawn inside an outlined shape (dots in a bubble, buttons) are ink
+    stroke_only = np.array(_raster(_pict_svg(name, px, 4.0, "strokes")).convert("L")) < 128
+    fills = np.array(_raster(_pict_svg(name, px, 0.01, "fills")).convert("L")) < 128
+    inner |= fills & ndimage.binary_fill_holes(stroke_only) & (dist > 1.0 * unit)
     edge = solid & ~ndimage.binary_erosion(solid, iterations=max(1, int(0.75 * unit)))
     col = _gradient((px, px), *PAL[colour]).convert("RGBA")
     out = Image.new("RGBA", (px, px), (0, 0, 0, 0))

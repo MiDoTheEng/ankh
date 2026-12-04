@@ -88,6 +88,7 @@ public class LauncherActivity extends Activity {
         String label;
         ComponentName cn;
         Drawable icon;
+        String group;   // automatic-folder group, or null
         String key() { return cn.flattenToString(); }
     }
 
@@ -126,6 +127,10 @@ public class LauncherActivity extends Activity {
     private BroadcastReceiver packageReceiver;
     private View dragOrigin;
     private boolean dragging;
+    private int page = 0;
+    private LinearLayout dots;
+    private View edgeLeft, edgeRight;
+    private Runnable edgeFlip;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -229,6 +234,12 @@ public class LauncherActivity extends Activity {
         });
         homeLayer.addView(homeGrid, new LinearLayout.LayoutParams(-1, -2));
 
+        dots = new LinearLayout(this);
+        dots.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams dotsLp = new LinearLayout.LayoutParams(-1, (int) (14 * dp));
+        dotsLp.topMargin = (int) (4 * dp);
+        homeLayer.addView(dots, dotsLp);
+
         ImageView handle = new ImageView(this);
         handle.setImageResource(R.drawable.ankh);
         handle.setAlpha(0.85f);
@@ -258,6 +269,11 @@ public class LauncherActivity extends Activity {
 
         root.addView(homeLayer, new FrameLayout.LayoutParams(-1, -1));
 
+        edgeLeft = edgeStrip(false);
+        edgeRight = edgeStrip(true);
+        root.addView(edgeLeft, new FrameLayout.LayoutParams((int) (30 * dp), -1, Gravity.START));
+        root.addView(edgeRight, new FrameLayout.LayoutParams((int) (30 * dp), -1, Gravity.END));
+
         buildDrawer();
         buildDropBar();
         buildFolderOverlay();
@@ -274,9 +290,13 @@ public class LauncherActivity extends Activity {
         gestures = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override
             public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
-                if (e1 == null || Math.abs(vy) < Math.abs(vx) * 1.5f || Math.abs(vy) < 900) return false;
-                if (folderOverlay.getVisibility() == View.VISIBLE) return false;
+                if (e1 == null || folderOverlay.getVisibility() == View.VISIBLE) return false;
                 boolean open = drawer.getVisibility() == View.VISIBLE;
+                if (!open && e1 != null && Math.abs(vx) > Math.abs(vy) * 1.5f && Math.abs(vx) > 900) {
+                    goToPage(page + (vx < 0 ? 1 : -1), true);
+                    return true;
+                }
+                if (Math.abs(vy) < Math.abs(vx) * 1.5f || Math.abs(vy) < 900) return false;
                 if (!open && vy < 0) { openDrawer(); return true; }
                 if (!open && vy > 0) { expandNotifications(); return true; }
                 if (open && vy > 0 && !grid.canScrollVertically(-1)) { closeDrawer(); return true; }
@@ -284,6 +304,18 @@ public class LauncherActivity extends Activity {
             }
         });
         gestures.setIsLongpressEnabled(false);
+        gestures.setOnDoubleTapListener(new GestureDetector.SimpleOnGestureListener() {
+            @Override
+            public boolean onDoubleTap(MotionEvent e) {
+                if (drawer.getVisibility() == View.VISIBLE || folderOverlay.getVisibility() == View.VISIBLE) return false;
+                if (onIcon(e.getRawX(), e.getRawY())) return false;   // double-tapping an app isn't "lock"
+                if (!LockService.lockScreen()) {
+                    toast("Turn on \"Ankh: double-tap to lock\" to lock with a double-tap");
+                    openIntent(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                }
+                return true;
+            }
+        });
 
         setContentView(root);
     }
@@ -456,6 +488,7 @@ public class LauncherActivity extends Activity {
                     try { d = getResources().getDrawable(id, null); } catch (Exception ignored) { }
                 }
                 a.icon = d != null ? d : r.loadIcon(pm);
+                a.group = getPackageName().equals(a.cn.getPackageName()) ? null : groupOf(id, r.activityInfo.applicationInfo);
                 list.add(a);
             }
             Collator col = Collator.getInstance();
@@ -465,6 +498,8 @@ public class LauncherActivity extends Activity {
                 byKey.clear();
                 for (App a : all) byKey.put(a.key(), a);
                 if (!prefs.contains("home")) seedDefaults();
+                if (prefs.getBoolean("auto", true)) autoFolders();
+                tidyFolders();
                 refreshHome();
                 filter(search.getText().toString());
             });
@@ -533,13 +568,224 @@ public class LauncherActivity extends Activity {
         putList("home", homeL);
     }
 
+    // ================================================================== pages
+
+    private static String pageKey(int p) { return p == 0 ? "home" : "home." + p; }
+    private int pageCount() { return Math.max(1, prefs.getInt("pages", 1)); }
+    private List<String> pageList() { return getList(pageKey(page)); }
+
+    private void goToPage(int p, boolean animate) {
+        p = Math.max(0, Math.min(p, pageCount() - 1));
+        if (p == page) return;
+        int dir = p > page ? 1 : -1;
+        page = p;
+        refreshHome();
+        if (animate) {
+            homeGrid.setTranslationX(dir * homeGrid.getWidth() * 0.35f);
+            homeGrid.setAlpha(0.3f);
+            homeGrid.animate().translationX(0).alpha(1f).setDuration(180).start();
+        }
+    }
+
+    /** Drop empty pages (except the first) and close the gaps. */
+    private void tidyPages() {
+        int n = pageCount();
+        List<List<String>> pages = new ArrayList<>();
+        for (int i = 0; i < n; i++) pages.add(getList(pageKey(i)));
+        List<List<String>> kept = new ArrayList<>();
+        for (int i = 0; i < n; i++) if (i == 0 || !pages.get(i).isEmpty() || i == page) kept.add(pages.get(i));
+        SharedPreferences.Editor ed = prefs.edit();
+        for (int i = 0; i < n; i++) ed.remove(pageKey(i));
+        for (int i = 0; i < kept.size(); i++) ed.putString(pageKey(i), TextUtils.join("\n", kept.get(i)));
+        ed.putInt("pages", kept.size()).apply();
+        if (page >= kept.size()) page = kept.size() - 1;
+    }
+
+    private View edgeStrip(boolean right) {
+        View v = new View(this);
+        v.setVisibility(View.GONE);
+        GradientDrawable idle = new GradientDrawable(right ? GradientDrawable.Orientation.RIGHT_LEFT
+                : GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0x55E9C46A, 0x00E9C46A});
+        GradientDrawable hot = new GradientDrawable(right ? GradientDrawable.Orientation.RIGHT_LEFT
+                : GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xCCE9C46A, 0x00E9C46A});
+        v.setBackground(idle);
+        v.setOnDragListener((x, ev) -> {
+            switch (ev.getAction()) {
+                case DragEvent.ACTION_DRAG_STARTED: return true;
+                case DragEvent.ACTION_DRAG_ENTERED:
+                    x.setBackground(hot);
+                    scheduleFlip(right);
+                    return true;
+                case DragEvent.ACTION_DRAG_EXITED:
+                    x.setBackground(idle);
+                    if (edgeFlip != null) main.removeCallbacks(edgeFlip);
+                    return true;
+                case DragEvent.ACTION_DROP:
+                    x.setBackground(idle);
+                    insertHome(Integer.MAX_VALUE, info(ev));
+                    return true;
+                case DragEvent.ACTION_DRAG_ENDED:
+                    x.setBackground(idle);
+                    if (edgeFlip != null) main.removeCallbacks(edgeFlip);
+                    onDragEnded();
+                    return true;
+            }
+            return true;
+        });
+        return v;
+    }
+
+    /** Holding an icon at a screen edge flips the page; at the last page it makes a new one. */
+    private void scheduleFlip(boolean right) {
+        if (edgeFlip != null) main.removeCallbacks(edgeFlip);
+        edgeFlip = () -> {
+            if (!dragging) return;
+            if (right) {
+                if (page == pageCount() - 1) {
+                    if (pageList().isEmpty()) return;          // already on a fresh empty page
+                    prefs.edit().putInt("pages", pageCount() + 1).apply();
+                }
+                goToPage(page + 1, true);
+            } else if (page > 0) {
+                goToPage(page - 1, true);
+            }
+            homeGrid.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+            scheduleFlip(right);                               // keep flipping while held there
+        };
+        main.postDelayed(edgeFlip, 650);
+    }
+
+    private void drawDots() {
+        dots.removeAllViews();
+        int n = pageCount();
+        dots.setVisibility(n > 1 ? View.VISIBLE : View.INVISIBLE);
+        for (int i = 0; i < n; i++) {
+            View d = new View(this);
+            GradientDrawable g = new GradientDrawable();
+            g.setShape(GradientDrawable.OVAL);
+            g.setColor(i == page ? GOLD : 0x66F6ECD4);
+            d.setBackground(g);
+            int sz = (int) ((i == page ? 8 : 6) * dp);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(sz, sz);
+            lp.leftMargin = lp.rightMargin = (int) (4 * dp);
+            lp.gravity = Gravity.CENTER_VERTICAL;
+            dots.addView(d, lp);
+        }
+    }
+
+    // ================================================================== automatic folders
+
+    /** Icon-pack drawable -> folder name. */
+    private static final Map<String, String> GROUPS = new HashMap<>();
+    static {
+        String[][] g = {
+                {"Games", "games"},
+                {"Banks", "bank"},
+                {"Money", "wallet"},
+                {"Government", "government", "identity"},
+                {"Travel", "hotel", "flights"},
+                {"Rides & cars", "chariot"},
+                {"Shopping", "bag"},
+                {"Food", "food"},
+                {"Health", "fitness", "gym"},
+                {"Music", "music", "spotify", "music_yt"},
+                {"Watch", "video", "netflix"},
+                {"Reading", "scroll", "owl"},
+                {"Social", "instagram", "facebook", "x", "snapchat", "linkedin", "lotus", "chat"},
+                {"Telecom", "telecom"},
+                {"Nothing", "nothing", "earbuds", "watch"},
+                {"Icon packs", "iconpack"},
+        };
+        for (String[] row : g) for (int i = 1; i < row.length; i++) GROUPS.put(row[i], row[0]);
+    }
+
+    private String groupOf(Integer drawableId, android.content.pm.ApplicationInfo ai) {
+        if (drawableId != null) return GROUPS.get(getResources().getResourceEntryName(drawableId));
+        if (ai == null) return null;
+        if (ai.category == android.content.pm.ApplicationInfo.CATEGORY_GAME
+                || (ai.flags & android.content.pm.ApplicationInfo.FLAG_IS_GAME) != 0) return "Games";
+        switch (ai.category) {
+            case android.content.pm.ApplicationInfo.CATEGORY_AUDIO: return "Music";
+            case android.content.pm.ApplicationInfo.CATEGORY_VIDEO: return "Watch";
+            case android.content.pm.ApplicationInfo.CATEGORY_SOCIAL: return "Social";
+            case android.content.pm.ApplicationInfo.CATEGORY_NEWS: return "Reading";
+            default: return null;
+        }
+    }
+
+    private java.util.Set<String> getSet(String k) {
+        return new java.util.HashSet<>(prefs.getStringSet(k, new java.util.HashSet<>()));
+    }
+
+    /** Finds the folder for a group on any page: {page, id} or null. */
+    private String[] findGroupFolder(String group) {
+        for (int p = 0; p < pageCount(); p++)
+            for (String e : getList(pageKey(p)))
+                if (isFolder(e) && group.equals(prefs.getString("f." + folderId(e) + ".group", null)))
+                    return new String[]{String.valueOf(p), folderId(e)};
+        return null;
+    }
+
+    /**
+     * Puts every app of a kind (games, banks, government ...) into that kind's folder.
+     * Leaves alone: apps you dragged out of such a folder, kinds whose folder you removed,
+     * and apps in the dock. New installs are sorted in automatically.
+     */
+    private void autoFolders() {
+        java.util.Set<String> out = getSet("auto.out");
+        java.util.Set<String> gone = getSet("auto.gone");
+        List<String> dockL = getList("dock");
+        Map<String, List<String>> byGroup = new java.util.LinkedHashMap<>();
+        for (App a : all) {
+            if (a.group == null || out.contains(a.key()) || dockL.contains(a.key()) || gone.contains(a.group)) continue;
+            List<String> l = byGroup.get(a.group);
+            if (l == null) { l = new ArrayList<>(); byGroup.put(a.group, l); }
+            l.add(a.key());
+        }
+        for (Map.Entry<String, List<String>> en : byGroup.entrySet()) {
+            String group = en.getKey();
+            List<String> keys = en.getValue();
+            String[] found = findGroupFolder(group);
+            if (found == null && keys.size() < 2) continue;
+            String id;
+            if (found == null) {
+                id = group.replaceAll("[^A-Za-z]", "").toLowerCase(Locale.ROOT) + (System.nanoTime() % 100000);
+                // place it where one of its apps already sits, else on the first page with room
+                int targetPage = -1, at = -1;
+                for (int p = 0; p < pageCount() && targetPage < 0; p++) {
+                    List<String> l = getList(pageKey(p));
+                    for (int i = 0; i < l.size(); i++) if (keys.contains(l.get(i))) { targetPage = p; at = i; break; }
+                }
+                if (targetPage < 0) {
+                    for (int p = 0; p < pageCount(); p++) if (getList(pageKey(p)).size() < MAX_HOME) { targetPage = p; break; }
+                    if (targetPage < 0) { targetPage = pageCount(); prefs.edit().putInt("pages", targetPage + 1).apply(); }
+                    at = getList(pageKey(targetPage)).size();
+                }
+                List<String> l = getList(pageKey(targetPage));
+                l.add(Math.min(at, l.size()), FOLDER + id);
+                putList(pageKey(targetPage), l);
+                prefs.edit().putString("f." + id + ".name", group).putString("f." + id + ".group", group).apply();
+            } else {
+                id = found[1];
+            }
+            List<String> apps = folderApps(id);
+            for (String k : keys) if (!apps.contains(k)) apps.add(k);
+            putList("f." + id + ".apps", apps);
+            for (int p = 0; p < pageCount(); p++) {          // they live in the folder now
+                List<String> l = getList(pageKey(p));
+                if (l.removeAll(keys)) putList(pageKey(p), l);
+            }
+        }
+    }
+
     // ================================================================== home rendering
 
     private void refreshHome() {
         boolean labels = prefs.getBoolean("labels", true);
         homeGrid.removeAllViews();
         int cellW = (getResources().getDisplayMetrics().widthPixels - (int) (16 * dp)) / 4;
-        List<String> home = getList("home");
+        if (page >= pageCount()) page = pageCount() - 1;
+        List<String> home = pageList();
         for (int i = 0; i < home.size(); i++) {
             String entry = home.get(i);
             View v;
@@ -556,12 +802,14 @@ public class LauncherActivity extends Activity {
                 v.setOnClickListener(x -> launch(a, x));
             }
             final int index = i;
-            v.setOnLongClickListener(x -> { startDrag(x, new DragInfo(entry, "home")); return true; });
+            v.setOnLongClickListener(x -> { startDrag(x, new DragInfo(entry, "page:" + page)); return true; });
             v.setOnDragListener((x, ev) -> homeCellDrag(x, ev, index, entry));
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = cellW;
             homeGrid.addView(v, lp);
         }
+
+        drawDots();
 
         dock.removeAllViews();
         List<String> dockL = getList("dock");
@@ -619,6 +867,8 @@ public class LauncherActivity extends Activity {
         dropBar.getChildAt(2).setVisibility(appAction ? View.VISIBLE : View.GONE);
         dropBar.getChildAt(0).setVisibility("drawer".equals(info.source) ? View.GONE : View.VISIBLE);
         dropBar.setVisibility(View.VISIBLE);
+        edgeLeft.setVisibility(View.VISIBLE);
+        edgeRight.setVisibility(View.VISIBLE);
         v.startDragAndDrop(ClipData.newPlainText("ankh", info.entry), new View.DragShadowBuilder(v), info, 0);
         v.setAlpha(0.35f);
         if (info.source.startsWith(FOLDER)) hideFolderNow();
@@ -630,6 +880,11 @@ public class LauncherActivity extends Activity {
         if (dragOrigin != null) dragOrigin.setAlpha(1f);
         dragOrigin = null;
         dropBar.setVisibility(View.GONE);
+        edgeLeft.setVisibility(View.GONE);
+        edgeRight.setVisibility(View.GONE);
+        if (edgeFlip != null) main.removeCallbacks(edgeFlip);
+        tidyPages();
+        refreshHome();
     }
 
     private boolean homeCellDrag(View v, DragEvent ev, int index, String target) {
@@ -696,31 +951,45 @@ public class LauncherActivity extends Activity {
     }
 
     private void removeFromSource(DragInfo info) {
-        if ("home".equals(info.source)) {
-            List<String> h = getList("home"); h.remove(info.entry); putList("home", h);
+        if (info.source.startsWith("page:")) {
+            String k = pageKey(Integer.parseInt(info.source.substring(5)));
+            List<String> h = getList(k); h.remove(info.entry); putList(k, h);
         } else if ("dock".equals(info.source)) {
             List<String> d = getList("dock"); d.remove(info.entry); putList("dock", d);
         } else if (info.source.startsWith(FOLDER)) {
             String id = folderId(info.source);
             List<String> f = folderApps(id); f.remove(info.entry); putList("f." + id + ".apps", f);
+            if (prefs.getString("f." + id + ".group", null) != null) {     // remember: keep it out
+                java.util.Set<String> out = getSet("auto.out"); out.add(info.entry);
+                prefs.edit().putStringSet("auto.out", out).apply();
+            }
         }
     }
 
     private void insertHome(int pos, DragInfo info) {
         if (info == null) return;
-        List<String> h = getList("home");
+        String key = pageKey(page);
+        boolean samePage = ("page:" + page).equals(info.source);
+        if (!samePage && !"drawer".equals(info.source)) removeFromSource(info);
+        if ("drawer".equals(info.source)) {                       // one copy on the home screen
+            for (int p = 0; p < pageCount(); p++) {
+                if (p == page) continue;
+                List<String> l = getList(pageKey(p));
+                if (l.remove(info.entry)) putList(pageKey(p), l);
+            }
+        }
+        List<String> h = getList(key);
         int old = h.indexOf(info.entry);
         if (old >= 0) {
             h.remove(old);
             if (old < pos) pos--;
         } else if (h.size() >= MAX_HOME) {
-            toast("The home screen is full");
+            toast("This page is full — hold the icon at the right edge for a new page");
             return;
         }
-        if (!"home".equals(info.source) && !"drawer".equals(info.source)) removeFromSource(info);
         pos = Math.max(0, Math.min(pos, h.size()));
         h.add(pos, info.entry);
-        putList("home", h);
+        putList(key, h);
         tidyFolders();
         refreshHome();
     }
@@ -761,13 +1030,13 @@ public class LauncherActivity extends Activity {
             f.add(target);
             f.add(info.entry);
             removeFromSource(info);
-            List<String> h = getList("home");
+            List<String> h = getList(pageKey(page));
             int at = h.indexOf(target);
             if (at < 0) at = Math.min(index, h.size());
             if (at < h.size() && h.get(at).equals(target)) h.set(at, FOLDER + id);
             else h.add(at, FOLDER + id);
             h.remove(info.entry);
-            putList("home", h);
+            putList(pageKey(page), h);
             putList("f." + id + ".apps", f);
             prefs.edit().putString("f." + id + ".name", suggestName(f)).apply();
         }
@@ -804,29 +1073,42 @@ public class LauncherActivity extends Activity {
 
     /** Remove empty folders; a folder with one app turns back into that app. */
     private void tidyFolders() {
-        List<String> h = getList("home");
-        boolean changed = false;
-        for (int i = h.size() - 1; i >= 0; i--) {
-            String e = h.get(i);
-            if (!isFolder(e)) continue;
-            List<String> f = folderApps(folderId(e));
-            if (f.isEmpty()) { h.remove(i); changed = true; }
-            else if (f.size() == 1) {
-                if (h.contains(f.get(0))) h.remove(i); else h.set(i, f.get(0));
-                prefs.edit().remove("f." + folderId(e) + ".apps").remove("f." + folderId(e) + ".name").apply();
-                changed = true;
+        for (int p = 0; p < pageCount(); p++) {
+            List<String> h = getList(pageKey(p));
+            boolean changed = false;
+            for (int i = h.size() - 1; i >= 0; i--) {
+                String e = h.get(i);
+                if (!isFolder(e)) continue;
+                String id = folderId(e);
+                List<String> f = folderApps(id);
+                boolean auto = prefs.getString("f." + id + ".group", null) != null;
+                if (f.isEmpty()) {
+                    h.remove(i);
+                    prefs.edit().remove("f." + id + ".apps").remove("f." + id + ".name").remove("f." + id + ".group").apply();
+                    changed = true;
+                } else if (f.size() == 1 && !auto) {
+                    if (h.contains(f.get(0))) h.remove(i); else h.set(i, f.get(0));
+                    prefs.edit().remove("f." + id + ".apps").remove("f." + id + ".name").apply();
+                    changed = true;
+                }
             }
+            if (changed) putList(pageKey(p), h);
         }
-        if (changed) putList("home", h);
     }
 
     private void dropAction(String action, DragInfo info) {
         if (info == null) return;
         if ("remove".equals(action)) {
             removeFromSource(info);
-            if ("home".equals(info.source) && isFolder(info.entry)) {
+            if (info.source.startsWith("page:") && isFolder(info.entry)) {
                 String id = folderId(info.entry);
-                prefs.edit().remove("f." + id + ".apps").remove("f." + id + ".name").apply();
+                String group = prefs.getString("f." + id + ".group", null);
+                if (group != null) {                                      // don't recreate it
+                    java.util.Set<String> gone = getSet("auto.gone"); gone.add(group);
+                    prefs.edit().putStringSet("auto.gone", gone).apply();
+                }
+                prefs.edit().remove("f." + id + ".apps").remove("f." + id + ".name")
+                        .remove("f." + id + ".group").apply();
             }
             tidyFolders();
             refreshHome();
@@ -1007,6 +1289,16 @@ public class LauncherActivity extends Activity {
         openIntent(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + a.cn.getPackageName())));
     }
 
+    /** Is this screen point on an app, folder, the dock or the clock area? */
+    private boolean onIcon(float x, float y) {
+        android.graphics.Rect r = new android.graphics.Rect();
+        for (int i = 0; i < homeGrid.getChildCount(); i++) {
+            if (homeGrid.getChildAt(i).getGlobalVisibleRect(r) && r.contains((int) x, (int) y)) return true;
+        }
+        if (dock.getGlobalVisibleRect(r) && r.contains((int) x, (int) y)) return true;
+        return homeLayer.getChildAt(0).getGlobalVisibleRect(r) && r.contains((int) x, (int) y);
+    }
+
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
         gestures.onTouchEvent(ev);
@@ -1050,6 +1342,9 @@ public class LauncherActivity extends Activity {
         m.getMenu().add("All apps");
         m.getMenu().add("Wallpaper");
         m.getMenu().add(labels ? "Hide app names" : "Show app names");
+        boolean auto = prefs.getBoolean("auto", true);
+        m.getMenu().add("Sort apps into folders now");
+        m.getMenu().add(auto ? "Turn off automatic folders" : "Turn on automatic folders");
         m.getMenu().add("Icon gallery");
         m.getMenu().add("Choose home app");
         m.setOnMenuItemClickListener(it -> {
@@ -1061,6 +1356,22 @@ public class LauncherActivity extends Activity {
                     break;
                 case "Icon gallery": openIntent(new Intent(this, MainActivity.class)); break;
                 case "Choose home app": openIntent(new Intent(Settings.ACTION_HOME_SETTINGS)); break;
+                case "Sort apps into folders now":
+                    prefs.edit().remove("auto.out").remove("auto.gone").putBoolean("auto", true).apply();
+                    autoFolders();
+                    tidyFolders();
+                    refreshHome();
+                    toast("Apps sorted into folders");
+                    break;
+                case "Turn off automatic folders":
+                    prefs.edit().putBoolean("auto", false).apply();
+                    toast("New apps won't be sorted into folders");
+                    break;
+                case "Turn on automatic folders":
+                    prefs.edit().putBoolean("auto", true).apply();
+                    autoFolders();
+                    refreshHome();
+                    break;
                 default:
                     prefs.edit().putBoolean("labels", !labels).apply();
                     refreshHome();

@@ -23,7 +23,7 @@ ONE = (24, 24, 168, 168)
 S = {
  "phone": [("A002", RED, ONE)],
  "messages": [("Y003", OCHRE, ONE)],
- "whatsapp": [("G053", GREEN, ONE)],
+ "whatsapp": [("G053", OCHRE, ONE)],
  "telegram": [("G005", BLUE, ONE)],
  "search": [("E016", BLACK, ONE)],
  "eye": [("D010", BLUE, ONE)],

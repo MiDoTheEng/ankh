@@ -8,6 +8,7 @@ import glyphs_real  # noqa: F401  (authentic redraws override G)
 from badges import BADGE
 
 HI = compose.HI
+COLOUR = {"whatsapp": "wagreen"}   # symbols that should carry the app's own colour
 HERE = os.path.dirname(__file__)
 
 def _svg_to_hi(body, viewbox="0 0 192 192"):
@@ -33,7 +34,8 @@ def base_image(name):
 def build_one(name, out_png, size=192, with_symbol=True):
     base = base_image(name)
     if with_symbol and name in BADGE:
-        fused = compose.compose(base, BADGE[name], compose.symbol_colour(base))
+        colour = COLOUR.get(name) or compose.symbol_colour(base)
+        fused = compose.compose(base, BADGE[name], colour)
     else:
         fused = base
     compose.finalize(fused, size).save(out_png)
