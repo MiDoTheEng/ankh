@@ -1111,6 +1111,8 @@ public class LauncherActivity extends Activity {
             strip.addView(g, new LinearLayout.LayoutParams(W, -1));
             grids.add(g);
         }
+        // the strip must be as wide as all pages together, or pages after the first are cut off
+        strip.setLayoutParams(new FrameLayout.LayoutParams(W * grids.size(), -1));
         homeGrid = grids.get(page);
         strip.animate().cancel();
         strip.setTranslationX(-page * W);
